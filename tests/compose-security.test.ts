@@ -12,4 +12,12 @@ describe("edge protection", () => {
     expect(compose).toContain("traefik.http.routers.zodiac-admin-login.rule");
     expect(compose).toContain("Path(`/api/admin/login`)");
   });
+
+  it("uses container-network endpoints for PostgreSQL and MinIO", () => {
+    const compose = readFileSync("compose.yaml", "utf8");
+    expect(compose).toContain("DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}");
+    expect(compose).toContain("S3_ENDPOINT: http://minio:9000");
+    expect(compose).toContain("name: postgres_default");
+    expect(compose).toContain("name: minio_default");
+  });
 });
