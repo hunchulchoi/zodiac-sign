@@ -5,6 +5,9 @@ const booleanFromString = z
   .default("false")
   .transform((value) => value === "true");
 
+const optionalString = (schema: z.ZodString) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
 const environmentSchema = z.object({
   DATABASE_URL: z.string().url(),
   S3_ENDPOINT: z.string().url(),
@@ -16,9 +19,9 @@ const environmentSchema = z.object({
   S3_FORCE_PATH_STYLE: booleanFromString,
   IDENTITY_HMAC_SECRET: z.string().min(32),
   SESSION_SECRET: z.string().min(32),
-  KAKAO_REST_API_KEY: z.string().min(1).optional(),
-  KAKAO_CLIENT_SECRET: z.string().min(1).optional(),
-  KAKAO_REDIRECT_URI: z.string().url().optional(),
+  KAKAO_REST_API_KEY: optionalString(z.string().min(1)),
+  KAKAO_CLIENT_SECRET: optionalString(z.string().min(1)),
+  KAKAO_REDIRECT_URI: optionalString(z.string().url()),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
