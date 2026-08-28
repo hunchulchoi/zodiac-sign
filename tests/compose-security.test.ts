@@ -2,6 +2,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("edge protection", () => {
+  it("ships public assets in the production image", () => {
+    const dockerfile = readFileSync("Dockerfile", "utf8");
+
+    expect(dockerfile).toContain(
+      "COPY --from=builder --chown=nextjs:nodejs /app/public ./public",
+    );
+  });
+
   it("rate limits store PIN login by Traefik's connection source", () => {
     const compose = readFileSync("compose.yaml", "utf8");
     expect(compose).toContain("traefik.http.routers.zodiac-store-login.rule");
