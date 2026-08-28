@@ -24,7 +24,13 @@ export async function POST(request: Request) {
 
   const identity = {
     provider: "demo",
-    identityKey: identityKey("demo", demoSubjects[parsed.data], env().IDENTITY_HMAC_SECRET),
+    identityKey: identityKey(
+      "demo",
+      process.env.E2E_TEST_MODE === "true" && typeof body?.subject === "string" && /^[0-9a-f-]{36}$/i.test(body.subject)
+        ? `e2e-${body.subject}`
+        : demoSubjects[parsed.data],
+      env().IDENTITY_HMAC_SECRET,
+    ),
   };
   const response = NextResponse.json({ authenticated: true });
   response.cookies.set(IDENTITY_SESSION_COOKIE, await createIdentitySession(identity), identityCookieOptions);
