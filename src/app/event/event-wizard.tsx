@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ZODIAC_SIGNS, type ZodiacSign } from "@/features/zodiac/catalog";
 
 const DRAFT_STORAGE_KEY = "zodiac-event-draft";
@@ -42,12 +43,12 @@ function draftFromStorage(initialSign?: ZodiacSign["slug"], initialSpot?: string
 }
 
 export function EventWizard({ initialSign, initialSpot, authenticated, authError }: EventWizardProps) {
+  const router = useRouter();
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState<Draft>(() => draftFromStorage(initialSign, initialSpot));
   const [isAuthenticated, setIsAuthenticated] = useState(authenticated);
   const [error, setError] = useState(authError ?? "");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [participationId, setParticipationId] = useState<string>();
   const selectedSign = useMemo(() => ZODIAC_SIGNS.find((item) => item.slug === draft.sign), [draft.sign]);
 
   useEffect(() => {
@@ -112,25 +113,13 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
       });
       const data = await response.json() as { participationId?: string; message?: string };
       if (!response.ok || !data.participationId) throw new Error(data.message ?? "참여를 저장하지 못했습니다.");
-      setParticipationId(data.participationId);
       sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      router.push(`/event/result/${data.participationId}`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "참여를 저장하지 못했습니다.");
     } finally {
       setIsSubmitting(false);
     }
-  }
-
-  if (participationId) {
-    return (
-      <section className="wizard-card wizard-finish" aria-labelledby="event-complete-title">
-        <div className="finish-star" aria-hidden="true">✦</div>
-        <p className="eyebrow">STARDUST SAVED</p>
-        <h1 id="event-complete-title">소원이 별자리에 닿았어요</h1>
-        <p>행운 카드와 쿠폰을 안전하게 보관했어요. 다음 화면에서 특별한 혜택을 만나보세요.</p>
-        <span className="participation-reference">참여 번호 {participationId.slice(0, 8).toUpperCase()}</span>
-      </section>
-    );
   }
 
   const headline = initialSign && selectedSign
