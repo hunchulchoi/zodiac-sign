@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DashboardStats } from "@/features/reporting/service";
@@ -11,6 +11,7 @@ const initial: DashboardStats = {
 };
 
 afterEach(() => {
+  cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -37,6 +38,25 @@ describe("admin dashboard polling", () => {
       pending[0].resolve(new Response(JSON.stringify({ ...initial, totals: { ...initial.totals, participants: 1 } }), { status: 200 }));
       await Promise.resolve();
     });
+    expect(screen.queryByText("1")).toBeNull();
+  });
+
+  it("ignores an older response whose JSON finishes after a newer refresh", async () => {
+    vi.useFakeTimers();
+    let resolveOldJson!: (value: DashboardStats) => void;
+    const oldJson = new Promise<DashboardStats>((resolve) => { resolveOldJson = resolve; });
+    const responses = [
+      { ok: true, json: () => oldJson },
+      { ok: true, json: async () => ({ ...initial, totals: { ...initial.totals, participants: 2 } }) },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async () => responses.shift() as Response));
+    render(<Dashboard initialStats={initial} />);
+
+    await act(() => vi.advanceTimersByTimeAsync(15_000));
+    await act(() => vi.advanceTimersByTimeAsync(15_000));
+    await act(() => Promise.resolve());
+    expect(screen.getByText("2")).toBeTruthy();
+    await act(async () => { resolveOldJson({ ...initial, totals: { ...initial.totals, participants: 1 } }); });
     expect(screen.queryByText("1")).toBeNull();
   });
 });

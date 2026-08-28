@@ -25,7 +25,9 @@ export function Dashboard({ initialStats }: { initialStats: DashboardStats }) {
       setError("최신 집계를 불러오지 못했습니다.");
       return;
     }
-    setStats(await response.json());
+    const nextStats = await response.json();
+    if (controller.signal.aborted || sequence !== requestSequence.current) return;
+    setStats(nextStats);
     setError("");
   }, []);
 
