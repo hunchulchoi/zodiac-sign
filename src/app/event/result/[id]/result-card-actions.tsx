@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { copyTextWithFallback, downloadBlob } from "./client-actions";
 
 const caption = "나의 별자리 소원 카드가 도착했어요 ✦\n#별자리소원이벤트 #오늘의별빛 #나만의행운카드";
@@ -53,7 +54,7 @@ export function ResultCardActions({ participationId, imageUrl, failed }: { parti
 
   return <section className="result-actions" aria-label="카드 저장 및 다음 단계">
     <button className="result-save" type="button" onClick={saveOrShare}>카드 저장하기 <span aria-hidden="true">↓</span></button>
-    <button className="coupon-cta" type="button" disabled>쿠폰 준비 중</button>
+    <Link className="coupon-cta" href={`/event/coupon/${participationId}`}>현장 쿠폰 받기</Link>
     <button className="hashtag-action" type="button" onClick={copyCaption}># 해시태그 복사하기</button>
     {notice && <p className="copy-toast" role="status">{notice}</p>}
   </section>;
