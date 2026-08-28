@@ -5,7 +5,7 @@ import { ZODIAC_SIGNS } from "@/features/zodiac/catalog";
 
 process.loadEnvFile(".env");
 
-const EVENT_SLUG = "zodiac-starlight-2026";
+export const EVENT_SLUG = "zodiac-starlight-2026";
 
 function requiredSeedEnvironment(name: "DEMO_STORE_PIN" | "DEMO_ADMIN_PASSWORD") {
   const value = process.env[name];

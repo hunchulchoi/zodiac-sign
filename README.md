@@ -48,6 +48,12 @@ npm run test:e2e
 bash tests/smoke.sh
 ```
 
+시연 데이터를 초기 상태로 돌릴 때만 아래 명령을 사용합니다. production에서는 실행이 거부되며 `zodiac-starlight-2026` 이벤트의 참여·카드·쿠폰·사용 이력만 초기화합니다.
+
+```bash
+npm run demo:reset
+```
+
 E2E는 격리 포트 `3317`에서 개발 서버를 띄우며, production에서는 허용되지 않는 UUID 기반 테스트 identity를 사용합니다.
 
 ## 배포와 AWS 이관
