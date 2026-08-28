@@ -65,25 +65,6 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
     setStep(2);
   }
 
-  function moveNext() {
-    if (step === 1 && !draft.sign) {
-      setError("별자리를 하나 선택해 주세요.");
-      return;
-    }
-    if (step === 3) {
-      if (!draft.wish.trim()) {
-        setError("소원을 40자 이내로 적어 주세요.");
-        return;
-      }
-      if (!draft.requiredConsent) {
-        setError("이벤트 참여를 위해 필수 동의가 필요합니다.");
-        return;
-      }
-    }
-    setStep((current) => Math.min(4, current + 1));
-    setError("");
-  }
-
   async function authenticateDemo(persona: (typeof demoPersonas)[number]["id"]) {
     setIsSubmitting(true);
     setError("");
@@ -104,6 +85,14 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
   }
 
   async function submitParticipation() {
+    if (!draft.wish.trim()) {
+      setError("소원을 40자 이내로 적어 주세요.");
+      return;
+    }
+    if (!draft.requiredConsent) {
+      setError("이벤트 참여를 위해 필수 동의가 필요합니다.");
+      return;
+    }
     if (!isAuthenticated) {
       setError("카드와 쿠폰을 보관하려면 인증을 먼저 완료해 주세요.");
       return;
@@ -130,7 +119,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
   const headline = initialSign && selectedSign
     ? `${selectedSign.koreanName}의 별빛이 도착했어요`
     : "나의 별자리를 찾아볼까요?";
-  const progressStep = step <= 2 ? 1 : step - 1;
+  const progressStep = step === 1 ? 1 : 2;
 
   return (
     <section className="wizard-card" aria-labelledby="event-title">
@@ -139,7 +128,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
       </div>
       <header className="wizard-header">
         <p className="eyebrow">ZODIAC WISH EVENT</p>
-        <div className="wizard-progress" aria-label={`진행 단계 ${progressStep}/3`}><span>{progressStep}</span><span>/3</span></div>
+        <div className="wizard-progress" aria-label={`진행 단계 ${progressStep}/2`}><span>{progressStep}</span><span>/2</span></div>
         <h1 id="event-title">{headline}</h1>
         <p>{initialSign ? "QR로 연결된 별자리를 확인하고 소원을 남겨 보세요." : "별자리를 고르면 오늘의 행운과 이벤트 혜택을 안내해 드려요."}</p>
       </header>
@@ -168,30 +157,26 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
             <h2 id="guidance-title">별빛이 건네는 오늘의 안내</h2>
             <p className="fortune">“{selectedSign?.fortune ?? "당신의 별빛이 좋은 방향을 비춰 줄 거예요."}”</p>
             <div className="benefit-note"><strong>참여하면 받을 수 있어요</strong><span>나만의 행운 카드와 매장에서 쓸 수 있는 특별 쿠폰</span></div>
-          </div>
-        )}
-
-        {step === 3 && (
-          <div className="wizard-panel" aria-labelledby="wish-title">
-            <h2 id="wish-title">별에게 전할 소원을 적어 주세요</h2>
-            <p className="panel-copy">짧고 선명한 한마디가 좋아요.</p>
-            <div className="wish-examples" aria-label="소원 예시"><span>예시</span><button type="button" onClick={() => setField("wish", "오늘도 건강하고 웃는 하루")}>오늘도 건강하고 웃는 하루</button><button type="button" onClick={() => setField("wish", "소중한 사람과 행복한 시간")}>소중한 사람과 행복한 시간</button></div>
-            <label className="wish-field" htmlFor="wish"><span className="sr-only">소원</span><textarea id="wish" value={draft.wish} maxLength={40} onChange={(event) => setField("wish", event.target.value)} placeholder="별에게 전할 나의 소원" rows={3} /><small><strong>{draft.wish.length}</strong>/40</small></label>
-            <div className="consent-boxes">
-              <label><input type="checkbox" checked={draft.requiredConsent} onChange={(event) => setField("requiredConsent", event.target.checked)} /><span><strong>[필수] 이벤트 참여 및 카드·쿠폰 발급 동의</strong><small>소원 카드와 쿠폰을 만들고 보관하는 데 필요해요.</small></span></label>
-              <label><input type="checkbox" checked={draft.optionalConsent} onChange={(event) => setField("optionalConsent", event.target.checked)} /><span><strong>[선택] 다음 이벤트 소식 받기</strong><small>동의하지 않아도 이벤트에 참여할 수 있어요.</small></span></label>
+            <div className="combined-participation">
+              <section aria-labelledby="wish-title">
+                <h2 id="wish-title">별에게 전할 소원을 적어 주세요</h2>
+                <p className="panel-copy">짧고 선명한 한마디가 좋아요.</p>
+                <div className="wish-examples" aria-label="소원 예시"><span>예시</span><button type="button" onClick={() => setField("wish", "오늘도 건강하고 웃는 하루")}>오늘도 건강하고 웃는 하루</button><button type="button" onClick={() => setField("wish", "소중한 사람과 행복한 시간")}>소중한 사람과 행복한 시간</button></div>
+                <label className="wish-field" htmlFor="wish"><span className="sr-only">소원</span><textarea id="wish" value={draft.wish} maxLength={40} onChange={(event) => setField("wish", event.target.value)} placeholder="별에게 전할 나의 소원" rows={3} /><small><strong>{draft.wish.length}</strong>/40</small></label>
+                <div className="consent-boxes">
+                  <label><input type="checkbox" checked={draft.requiredConsent} onChange={(event) => setField("requiredConsent", event.target.checked)} /><span><strong>[필수] 이벤트 참여 및 카드·쿠폰 발급 동의</strong><small>소원 카드와 쿠폰을 만들고 보관하는 데 필요해요.</small></span></label>
+                  <label><input type="checkbox" checked={draft.optionalConsent} onChange={(event) => setField("optionalConsent", event.target.checked)} /><span><strong>[선택] 다음 이벤트 소식 받기</strong><small>동의하지 않아도 이벤트에 참여할 수 있어요.</small></span></label>
+                </div>
+              </section>
+              <section className="identity-panel" aria-labelledby="identity-title">
+                <h2 id="identity-title">내 혜택을 보관할게요</h2>
+                <p className="panel-copy">인증하면 발급된 행운 카드와 쿠폰을 나중에도 다시 찾을 수 있어요.</p>
+                {isAuthenticated ? <div className="auth-complete" role="status">✓ 인증이 완료되었어요. 이제 이벤트에 참여할 수 있어요.</div> : <>
+                  <a className="kakao-button" href="/api/auth/kakao/start">카카오로 내 혜택 보관하기</a>
+                  <div className="demo-auth"><strong>행사 시연용 계정</strong><p>아래 계정은 화면을 체험하기 위한 시연용입니다. 실제 회원 가입이 아닙니다.</p><div>{demoPersonas.map((persona) => <button type="button" key={persona.id} disabled={isSubmitting} onClick={() => authenticateDemo(persona.id)}>{persona.label}</button>)}</div></div>
+                </>}
+              </section>
             </div>
-          </div>
-        )}
-
-        {step === 4 && (
-          <div className="wizard-panel identity-panel" aria-labelledby="identity-title">
-            <h2 id="identity-title">마지막으로, 내 혜택을 보관할게요</h2>
-            <p className="panel-copy">인증하면 발급된 행운 카드와 쿠폰을 나중에도 다시 찾을 수 있어요.</p>
-            {isAuthenticated ? <div className="auth-complete" role="status">✓ 인증이 완료되었어요. 이제 소원을 별자리에 보낼 수 있어요.</div> : <>
-              <a className="kakao-button" href="/api/auth/kakao/start">카카오로 내 혜택 보관하기</a>
-              <div className="demo-auth"><strong>행사 시연용 계정</strong><p>아래 계정은 화면을 체험하기 위한 시연용입니다. 실제 회원 가입이 아닙니다.</p><div>{demoPersonas.map((persona) => <button type="button" key={persona.id} disabled={isSubmitting} onClick={() => authenticateDemo(persona.id)}>{persona.label}</button>)}</div></div>
-            </>}
           </div>
         )}
       </div>
@@ -199,7 +184,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
       {error && <p className="wizard-error" role="alert">{error}</p>}
       {step > 1 && <footer className="wizard-actions">
         <button className="back-button" type="button" onClick={() => { setStep((current) => current - 1); setError(""); }}>이전</button>
-        {step < 4 ? <button className="primary-action" type="button" onClick={moveNext}>{step === 2 ? "이벤트 참여하기" : "다음"} <span aria-hidden="true">→</span></button> : <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !isAuthenticated}>{isSubmitting ? "별빛을 모으는 중" : "소원 별자리에 보내기"} <span aria-hidden="true">✦</span></button>}
+        <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !isAuthenticated}>{isSubmitting ? "별빛을 모으는 중" : "이벤트 참여하기"} <span aria-hidden="true">✦</span></button>
       </footer>}
     </section>
   );
