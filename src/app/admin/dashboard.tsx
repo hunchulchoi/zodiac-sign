@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { DashboardStats } from "@/features/reporting/service";
 
 const number = new Intl.NumberFormat("ko-KR");
@@ -9,10 +9,17 @@ export function Dashboard({ initialStats }: { initialStats: DashboardStats }) {
   const [stats, setStats] = useState(initialStats);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const requestRef = useRef<AbortController | undefined>(undefined);
+  const requestSequence = useRef(0);
 
   const refresh = useCallback(async () => {
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    const sequence = ++requestSequence.current;
+    requestRef.current = controller;
     setLoading(true);
-    const response = await fetch("/api/admin/stats", { cache: "no-store" }).catch(() => undefined);
+    const response = await fetch("/api/admin/stats", { cache: "no-store", signal: controller.signal }).catch(() => undefined);
+    if (controller.signal.aborted || sequence !== requestSequence.current) return;
     setLoading(false);
     if (!response?.ok) {
       setError("최신 집계를 불러오지 못했습니다.");
@@ -27,12 +34,15 @@ export function Dashboard({ initialStats }: { initialStats: DashboardStats }) {
     const syncPolling = () => {
       if (timer) clearInterval(timer);
       timer = undefined;
-      if (!document.hidden) timer = setInterval(refresh, 15_000);
+      if (document.hidden) requestRef.current?.abort();
+      else timer = setInterval(refresh, 15_000);
     };
     syncPolling();
     document.addEventListener("visibilitychange", syncPolling);
     return () => {
       if (timer) clearInterval(timer);
+      requestSequence.current += 1;
+      requestRef.current?.abort();
       document.removeEventListener("visibilitychange", syncPolling);
     };
   }, [refresh]);
