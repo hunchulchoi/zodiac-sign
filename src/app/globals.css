@@ -1,0 +1,62 @@
+:root {
+  --night-navy: #10152f;
+  --warm-gold: #d5ae58;
+  --ivory: #fffaf0;
+  --zodiac-aries: #dc6b5d;
+  --zodiac-taurus: #6d9a65;
+  --zodiac-gemini: #e2bf4d;
+  --zodiac-cancer: #739dc6;
+  --zodiac-leo: #e78945;
+  --zodiac-virgo: #9b9360;
+  --zodiac-libra: #c77eaa;
+  --zodiac-scorpio: #873e64;
+  --zodiac-sagittarius: #b85b3d;
+  --zodiac-capricorn: #516a69;
+  --zodiac-aquarius: #50a8b5;
+  --zodiac-pisces: #7568b0;
+  --motion-duration-fast: 160ms;
+  --motion-duration-base: 280ms;
+  --motion-duration-slow: 520ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--ivory);
+  background: radial-gradient(circle at top, #293566 0%, var(--night-navy) 55%);
+  font-family: Arial, sans-serif;
+}
+
+a { color: inherit; }
+
+.landing-shell {
+  display: grid;
+  min-height: 100dvh;
+  padding: 24px;
+  place-items: center;
+}
+
+.landing-card { width: min(100%, 480px); }
+.eyebrow { margin: 0; color: var(--warm-gold); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.16em; }
+h1 { margin: 12px 0; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1.12; }
+.intro { color: #e6e2d9; line-height: 1.6; }
+.demo-links { display: grid; gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
+.demo-links a { display: grid; gap: 5px; padding: 18px; border: 1px solid color-mix(in srgb, var(--warm-gold) 65%, transparent); border-radius: 16px; text-decoration: none; background: rgb(255 255 255 / 7%); }
+.demo-links strong { color: var(--warm-gold); }
+.demo-links span { color: #e6e2d9; font-size: 0.9rem; line-height: 1.45; }
+.demo-links a:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
