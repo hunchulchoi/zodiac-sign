@@ -42,6 +42,11 @@ export async function readIdentitySession(value: string | undefined): Promise<Id
   }
 }
 
+/** Authentication UI must reflect a verified identity session, never a query flag. */
+export async function hasIdentitySession(value: string | undefined): Promise<boolean> {
+  return Boolean(await readIdentitySession(value));
+}
+
 export function createOAuthState(state: string) {
   return sign({ state });
 }
