@@ -113,4 +113,3 @@ export class PinAttemptLimiter {
 }
 
 export const pinAttemptLimiter = new PinAttemptLimiter({ maxFailures: 5, windowMs: 10 * 60_000, lockMs: 15 * 60_000, maxEntries: 5_000 });
-export const storePinAttemptLimiter = new PinAttemptLimiter({ maxFailures: 20, windowMs: 10 * 60_000, lockMs: 15 * 60_000, maxEntries: 100 });

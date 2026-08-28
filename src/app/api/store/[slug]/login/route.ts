@@ -11,7 +11,6 @@ import {
   readStoreClientToken,
   storeClientCookieOptions,
   storeCookieOptions,
-  storePinAttemptLimiter,
   STORE_CLIENT_COOKIE,
   STORE_SESSION_COOKIE,
 } from "@/features/store/session";
@@ -28,7 +27,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     response.cookies.set(STORE_CLIENT_COOKIE, await createStoreClientToken(client, slug), storeClientCookieOptions);
     return response;
   };
-  if (!pinAttemptLimiter.canAttempt(client, slug) || !storePinAttemptLimiter.canAttempt("store", slug)) {
+  if (!pinAttemptLimiter.canAttempt(client, slug)) {
     return withClientCookie(NextResponse.json({ message: "잠시 후 다시 시도해 주세요." }, { status: 429 }));
   }
   const store = await findActiveStoreBySlug(slug);
@@ -36,7 +35,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const valid = Boolean(store && parsed.success && await bcrypt.compare(parsed.data.pin, store.pinHash));
   if (!valid || !store) {
     pinAttemptLimiter.recordFailure(client, slug);
-    storePinAttemptLimiter.recordFailure("store", slug);
     return withClientCookie(NextResponse.json({ message: "매장 정보 또는 PIN을 확인해 주세요." }, { status: 401 }));
   }
   pinAttemptLimiter.clear(client, slug);

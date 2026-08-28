@@ -17,6 +17,15 @@ services:
       traefik.http.routers.zodiac.entrypoints: web,websecure
       traefik.http.routers.zodiac.tls: "true"
       traefik.http.routers.zodiac.service: zodiac
+      traefik.http.routers.zodiac-store-login.rule: Host(`zodiac.devfor.link`) && PathRegexp(`^/api/store/[^/]+/login$`)
+      traefik.http.routers.zodiac-store-login.entrypoints: web,websecure
+      traefik.http.routers.zodiac-store-login.tls: "true"
+      traefik.http.routers.zodiac-store-login.priority: "100"
+      traefik.http.routers.zodiac-store-login.service: zodiac
+      traefik.http.routers.zodiac-store-login.middlewares: zodiac-store-login-limit
+      traefik.http.middlewares.zodiac-store-login-limit.ratelimit.average: "10"
+      traefik.http.middlewares.zodiac-store-login-limit.ratelimit.period: 1m
+      traefik.http.middlewares.zodiac-store-login-limit.ratelimit.burst: "5"
       traefik.http.services.zodiac.loadbalancer.server.port: "3000"
     healthcheck:
       test:
