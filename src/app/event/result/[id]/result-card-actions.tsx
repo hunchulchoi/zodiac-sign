@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
+import { copyTextWithFallback, downloadBlob } from "./client-actions";
 
 const caption = "나의 별자리 소원 카드가 도착했어요 ✦\n#별자리소원이벤트 #오늘의별빛 #나만의행운카드";
 
@@ -9,10 +10,9 @@ export function ResultCardActions({ participationId, imageUrl, failed }: { parti
   const [retrying, setRetrying] = useState(false);
 
   async function copyCaption() {
-    try {
-      await navigator.clipboard?.writeText(caption);
+    if (await copyTextWithFallback(caption)) {
       setNotice("해시태그를 복사했어요. 인스타그램에 붙여 넣어 주세요.");
-    } catch {
+    } else {
       setNotice("복사 권한이 없어요. 아래 해시태그를 직접 복사해 주세요: #별자리소원이벤트 #오늘의별빛");
     }
   }
@@ -28,10 +28,7 @@ export function ResultCardActions({ participationId, imageUrl, failed }: { parti
         await navigator.share({ files: [file], text: caption, title: "나의 별자리 소원 카드" });
         return;
       }
-      const link = document.createElement("a");
-      link.href = imageUrl;
-      link.download = "zodiac-wish-card.png";
-      link.click();
+      downloadBlob(blob, "zodiac-wish-card.png");
       await copyCaption();
     } catch {
       setNotice("카드를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
@@ -56,7 +53,7 @@ export function ResultCardActions({ participationId, imageUrl, failed }: { parti
 
   return <section className="result-actions" aria-label="카드 저장 및 다음 단계">
     <button className="result-save" type="button" onClick={saveOrShare}>카드 저장하기 <span aria-hidden="true">↓</span></button>
-    <a className="coupon-cta" href={`/event/coupon/${participationId}`}>쿠폰 받고 혜택 이어가기 <span aria-hidden="true">→</span></a>
+    <button className="coupon-cta" type="button" disabled>쿠폰 준비 중</button>
     <button className="hashtag-action" type="button" onClick={copyCaption}># 해시태그 복사하기</button>
     {notice && <p className="copy-toast" role="status">{notice}</p>}
   </section>;

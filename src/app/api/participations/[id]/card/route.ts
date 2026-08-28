@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { IDENTITY_SESSION_COOKIE, readIdentitySession } from "@/features/identity/demo-session";
 type CardRouteProps = { params: Promise<{ id: string }> };
 
+async function identityForCard() {
+  return readIdentitySession((await cookies()).get(IDENTITY_SESSION_COOKIE)?.value);
+}
+
 export async function POST(_: Request, { params }: CardRouteProps) {
+  const identity = await identityForCard();
+  if (!identity) return NextResponse.json({ message: "카드를 확인하려면 인증해 주세요." }, { status: 401 });
   try {
     const { ensureResultCard } = await import("@/features/cards/service");
-    const card = await ensureResultCard((await params).id);
-    return NextResponse.json({ status: card.status, publicUrl: card.publicUrl, errorMessage: card.errorMessage }, { status: card.status === "FAILED" ? 502 : 200 });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "카드를 생성하지 못했습니다.";
-    return NextResponse.json({ message }, { status: 500 });
+    const card = await ensureResultCard((await params).id, identity.identityKey);
+    return NextResponse.json({ status: card.status }, { status: card.status === "FAILED" ? 502 : 200 });
+  } catch {
+    return NextResponse.json({ message: "카드를 생성하지 못했습니다." }, { status: 500 });
   }
 }

@@ -10,7 +10,6 @@ describe("parseEnv", () => {
     const value = parseEnv({
       DATABASE_URL: "postgres://user:pass@localhost:5432/zodiac",
       S3_ENDPOINT: "http://localhost:9000",
-      S3_PUBLIC_URL: "http://localhost:9000/cards",
       S3_BUCKET: "cards",
       S3_ACCESS_KEY_ID: "minio",
       S3_SECRET_ACCESS_KEY: "secret",
@@ -28,7 +27,6 @@ describe("parseEnv", () => {
     const value = parseEnv({
       DATABASE_URL: "postgres://user:pass@localhost:5432/zodiac",
       S3_ENDPOINT: "http://localhost:9000",
-      S3_PUBLIC_URL: "http://localhost:9000/cards",
       S3_BUCKET: "cards",
       S3_ACCESS_KEY_ID: "minio",
       S3_SECRET_ACCESS_KEY: "secret",
