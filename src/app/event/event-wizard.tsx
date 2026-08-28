@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ZODIAC_SIGNS, type ZodiacSign } from "@/features/zodiac/catalog";
 
@@ -44,7 +44,7 @@ function draftFromStorage(initialSign?: ZodiacSign["slug"], initialSpot?: string
 
 export function EventWizard({ initialSign, initialSpot, authenticated, authError }: EventWizardProps) {
   const router = useRouter();
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(initialSign ? 2 : 1);
   const [draft, setDraft] = useState<Draft>(() => draftFromStorage(initialSign, initialSpot));
   const [isAuthenticated, setIsAuthenticated] = useState(authenticated);
   const [error, setError] = useState(authError ?? "");
@@ -58,6 +58,11 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
   function setField<K extends keyof Draft>(field: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [field]: value }));
     setError("");
+  }
+
+  function selectSign(sign: ZodiacSign["slug"]) {
+    setField("sign", sign);
+    setStep(2);
   }
 
   function moveNext() {
@@ -125,6 +130,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
   const headline = initialSign && selectedSign
     ? `${selectedSign.koreanName}의 별빛이 도착했어요`
     : "나의 별자리를 찾아볼까요?";
+  const progressStep = step <= 2 ? 1 : step - 1;
 
   return (
     <section className="wizard-card" aria-labelledby="event-title">
@@ -133,7 +139,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
       </div>
       <header className="wizard-header">
         <p className="eyebrow">ZODIAC WISH EVENT</p>
-        <div className="wizard-progress" aria-label={`진행 단계 ${step}/4`}><span>{step}</span><span>/4</span></div>
+        <div className="wizard-progress" aria-label={`진행 단계 ${progressStep}/3`}><span>{progressStep}</span><span>/3</span></div>
         <h1 id="event-title">{headline}</h1>
         <p>{initialSign ? "QR로 연결된 별자리를 확인하고 소원을 남겨 보세요." : "별자리를 고르면 오늘의 행운과 이벤트 혜택을 안내해 드려요."}</p>
       </header>
@@ -149,7 +155,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
             <div className="zodiac-grid" role="radiogroup" aria-label="별자리 선택">
               {ZODIAC_SIGNS.map((sign) => {
                 const selected = draft.sign === sign.slug;
-                return <button className="zodiac-choice" data-selected={selected || undefined} key={sign.slug} onClick={() => setField("sign", sign.slug)} role="radio" aria-checked={selected} style={{ "--sign-color": sign.accentColor } as CSSProperties} type="button"><span aria-hidden="true">✦</span><strong>{sign.koreanName}</strong><small>{sign.dateRange}</small></button>;
+                return <button className="zodiac-choice" data-selected={selected || undefined} key={sign.slug} onClick={() => selectSign(sign.slug)} role="radio" aria-checked={selected} style={{ "--sign-color": sign.accentColor } as CSSProperties} type="button"><span aria-hidden="true">✦</span><strong>{sign.koreanName}</strong><small>{sign.dateRange}</small></button>;
               })}
             </div>
           </div>
@@ -191,10 +197,10 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
       </div>
 
       {error && <p className="wizard-error" role="alert">{error}</p>}
-      <footer className="wizard-actions">
-        {step > 1 && <button className="back-button" type="button" onClick={() => { setStep((current) => current - 1); setError(""); }}>이전</button>}
-        {step < 4 ? <button className="primary-action" type="button" onClick={moveNext}>다음 <span aria-hidden="true">→</span></button> : <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !isAuthenticated}>{isSubmitting ? "별빛을 모으는 중" : "소원 별자리에 보내기"} <span aria-hidden="true">✦</span></button>}
-      </footer>
+      {step > 1 && <footer className="wizard-actions">
+        <button className="back-button" type="button" onClick={() => { setStep((current) => current - 1); setError(""); }}>이전</button>
+        {step < 4 ? <button className="primary-action" type="button" onClick={moveNext}>{step === 2 ? "이벤트 참여하기" : "다음"} <span aria-hidden="true">→</span></button> : <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !isAuthenticated}>{isSubmitting ? "별빛을 모으는 중" : "소원 별자리에 보내기"} <span aria-hidden="true">✦</span></button>}
+      </footer>}
     </section>
   );
 }
