@@ -156,11 +156,10 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
             <p className="eyebrow">{selectedSign?.koreanName ?? "YOUR SIGN"}</p>
             <h2 id="guidance-title">별빛이 건네는 오늘의 안내</h2>
             <p className="fortune">“{selectedSign?.fortune ?? "당신의 별빛이 좋은 방향을 비춰 줄 거예요."}”</p>
-            <div className="benefit-note"><strong>참여하면 받을 수 있어요</strong><span>나만의 행운 카드와 매장에서 쓸 수 있는 특별 쿠폰</span></div>
             <div className="combined-participation">
               <section aria-labelledby="wish-title">
-                <h2 id="wish-title">별에게 전할 소원을 적어 주세요</h2>
-                <p className="panel-copy">짧고 선명한 한마디가 좋아요.</p>
+                <h2 id="wish-title">소원을 적고 이벤트에 응모하세요</h2>
+                <p className="panel-copy">소원 카드를 만들고 매장에서 사용할 수 있는 쿠폰을 받아보세요.</p>
                 <div className="wish-examples" aria-label="소원 예시"><span>예시</span><button type="button" onClick={() => setField("wish", "오늘도 건강하고 웃는 하루")}>오늘도 건강하고 웃는 하루</button><button type="button" onClick={() => setField("wish", "소중한 사람과 행복한 시간")}>소중한 사람과 행복한 시간</button></div>
                 <label className="wish-field" htmlFor="wish"><span className="sr-only">소원</span><textarea id="wish" value={draft.wish} maxLength={40} onChange={(event) => setField("wish", event.target.value)} placeholder="별에게 전할 나의 소원" rows={3} /><small><strong>{draft.wish.length}</strong>/40</small></label>
                 <div className="consent-boxes">

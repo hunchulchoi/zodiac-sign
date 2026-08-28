@@ -2,6 +2,17 @@ import { expect, test } from "@playwright/test";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
+test("event background has a subtle animated star field", async ({ page }) => {
+  await page.goto("/event");
+
+  const starField = await page.locator(".event-shell").evaluate((element) => {
+    const layer = getComputedStyle(element, "::before");
+    return { backgroundImage: layer.backgroundImage, animationName: layer.animationName };
+  });
+  expect(starField.backgroundImage).toContain("radial-gradient");
+  expect(starField.animationName).toContain("starfield-twinkle");
+});
+
 test("visitor controls are keyboard reachable and touch friendly", async ({ page }) => {
   await page.goto("/event?sign=aries");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

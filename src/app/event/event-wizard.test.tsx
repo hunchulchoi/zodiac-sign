@@ -19,6 +19,9 @@ describe("EventWizard zodiac selection", () => {
     fireEvent.click(screen.getByRole("radio", { name: /양자리/ }));
 
     expect(screen.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" })).toBeTruthy();
+    expect(screen.queryByText("참여하면 받을 수 있어요")).toBeNull();
+    expect(screen.getByRole("heading", { name: "소원을 적고 이벤트에 응모하세요" })).toBeTruthy();
+    expect(screen.getByText("소원 카드를 만들고 매장에서 사용할 수 있는 쿠폰을 받아보세요.")).toBeTruthy();
     expect(screen.getByRole("textbox", { name: /^소원/ })).toBeTruthy();
     expect(screen.getByLabelText(/필수.*이벤트 참여/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "내 혜택을 보관할게요" })).toBeTruthy();
