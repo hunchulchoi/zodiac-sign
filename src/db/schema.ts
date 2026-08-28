@@ -83,6 +83,7 @@ export const resultCards = pgTable(
     id: uuid("id").defaultRandom().primaryKey(),
     participationId: uuid("participation_id").notNull().references(() => participations.id, { onDelete: "cascade" }),
     objectKey: varchar("object_key", { length: 512 }),
+    claimToken: varchar("claim_token", { length: 64 }).default("").notNull(),
     status: cardStatus("status").default("PROCESSING").notNull(),
     errorMessage: text("error_message"),
     ...auditColumns,

@@ -1,8 +1,8 @@
 import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { env } from "@/lib/env";
 
-export function resultCardObjectKey(eventId: string, participationId: string) {
-  return `events/${eventId}/cards/${participationId}.png`;
+export function resultCardObjectKey(eventId: string, participationId: string, claimToken?: string) {
+  return `events/${eventId}/cards/${participationId}${claimToken ? `-${claimToken}` : ""}.png`;
 }
 
 function storageClient() {

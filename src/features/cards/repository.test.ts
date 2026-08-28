@@ -49,4 +49,18 @@ describe("result card repository", () => {
     await db.update(schema.resultCards).set({ status: "PROCESSING", updatedAt: new Date(now.getTime() - 5 * 60 * 1000) }).where(eq(schema.resultCards.participationId, participationId));
     await expect(cards.claimResultCardGeneration(participationId, now)).resolves.toMatchObject({ claimed: true, card: { status: "PROCESSING" } });
   });
+
+  it("rejects a stale worker completion after a newer lease claimant finishes", async () => {
+    const firstNow = new Date("2026-08-28T13:00:00.000Z");
+    await db.update(schema.resultCards).set({ status: "FAILED", updatedAt: firstNow }).where(eq(schema.resultCards.participationId, participationId));
+    const oldClaim = await cards.claimResultCardGeneration(participationId, firstNow);
+    const newClaim = await cards.claimResultCardGeneration(participationId, new Date(firstNow.getTime() + 5 * 60 * 1000));
+
+    expect(oldClaim.claimed).toBe(true);
+    expect(newClaim.claimed).toBe(true);
+    expect(newClaim.card.claimToken).not.toBe(oldClaim.card.claimToken);
+    await expect(cards.markResultCardReady(newClaim.card.id, newClaim.card.claimToken, "events/new-worker.png")).resolves.toMatchObject({ objectKey: "events/new-worker.png", status: "READY" });
+    await expect(cards.markResultCardFailed(oldClaim.card.id, oldClaim.card.claimToken, new Error("stale worker"))).resolves.toBeUndefined();
+    await expect(cards.findResultCard(participationId)).resolves.toMatchObject({ status: "READY", objectKey: "events/new-worker.png" });
+  });
 });
