@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { redeemCoupon } from "@/features/coupons/service";
+import { findActiveStoreBySlug } from "@/features/store/repository";
 import { hasValidOrigin } from "@/features/store/request";
 import { readStoreSession, STORE_SESSION_COOKIE } from "@/features/store/session";
 
@@ -12,6 +13,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const { slug } = await params;
   const session = await readStoreSession((await cookies()).get(STORE_SESSION_COOKIE)?.value, slug);
   if (!session) return NextResponse.json({ message: "매장 인증이 필요합니다." }, { status: 401 });
+  const store = await findActiveStoreBySlug(slug);
+  if (!store || store.id !== session.storeId) return NextResponse.json({ message: "매장 인증이 필요합니다." }, { status: 401 });
   const parsed = input.safeParse(await request.json().catch(() => undefined));
   if (!parsed.success) return NextResponse.json({ message: "쿠폰 번호를 확인해 주세요." }, { status: 400 });
   try {
