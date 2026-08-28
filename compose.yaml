@@ -23,6 +23,12 @@ services:
       traefik.http.routers.zodiac-store-login.priority: "100"
       traefik.http.routers.zodiac-store-login.service: zodiac
       traefik.http.routers.zodiac-store-login.middlewares: zodiac-store-login-limit
+      traefik.http.routers.zodiac-admin-login.rule: Host(`zodiac.devfor.link`) && Path(`/api/admin/login`)
+      traefik.http.routers.zodiac-admin-login.entrypoints: web,websecure
+      traefik.http.routers.zodiac-admin-login.tls: "true"
+      traefik.http.routers.zodiac-admin-login.priority: "100"
+      traefik.http.routers.zodiac-admin-login.service: zodiac
+      traefik.http.routers.zodiac-admin-login.middlewares: zodiac-store-login-limit
       traefik.http.middlewares.zodiac-store-login-limit.ratelimit.average: "10"
       traefik.http.middlewares.zodiac-store-login-limit.ratelimit.period: 1m
       traefik.http.middlewares.zodiac-store-login-limit.ratelimit.burst: "5"

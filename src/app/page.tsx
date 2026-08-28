@@ -1,6 +1,6 @@
 const demos = [
   { href: "/event", title: "방문자 이벤트", description: "별자리를 고르고 나만의 행운 카드를 받아보세요." },
-  { href: "/store", title: "매장 쿠폰 확인", description: "쿠폰을 확인하고 매장에서 혜택을 사용하세요." },
+  { href: "/store/seoul-garden", title: "매장 쿠폰 확인", description: "쿠폰을 확인하고 매장에서 혜택을 사용하세요." },
   { href: "/admin", title: "관리자 데모", description: "이벤트 참여와 쿠폰 현황을 확인하세요." },
 ];
 

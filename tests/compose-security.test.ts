@@ -9,5 +9,7 @@ describe("edge protection", () => {
     expect(compose).toContain("traefik.http.middlewares.zodiac-store-login-limit.ratelimit.average: \"10\"");
     expect(compose).toContain("traefik.http.middlewares.zodiac-store-login-limit.ratelimit.period: 1m");
     expect(compose).toContain("traefik.http.middlewares.zodiac-store-login-limit.ratelimit.burst: \"5\"");
+    expect(compose).toContain("traefik.http.routers.zodiac-admin-login.rule");
+    expect(compose).toContain("Path(`/api/admin/login`)");
   });
 });

@@ -1,12 +1,9 @@
 import { count, eq, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { coupons, participations, redemptions } from "@/db/schema";
+import { coupons, participations, redemptions, stores } from "@/db/schema";
 
 export async function getEventReport(eventId: string) {
-  const [participationTotal] = await db
-    .select({ value: count() })
-    .from(participations)
-    .where(eq(participations.eventId, eventId));
+  const [participationTotal] = await db.select({ value: count() }).from(participations).where(eq(participations.eventId, eventId));
   const [couponTotal] = await db
     .select({ value: count() })
     .from(coupons)
@@ -19,21 +16,36 @@ export async function getEventReport(eventId: string) {
     .innerJoin(participations, eq(coupons.participationId, participations.id))
     .where(eq(participations.eventId, eventId));
   const bySign = await db
-    .select({ sign: participations.sign, total: count() })
+    .select({ sign: participations.sign, count: count() })
     .from(participations)
     .where(eq(participations.eventId, eventId))
     .groupBy(participations.sign);
+  const seoulHour = sql<number>`extract(hour from timezone('Asia/Seoul', ${participations.createdAt}))::int`;
   const byHour = await db
-    .select({ hour: sql<string>`to_char(${participations.createdAt}, 'HH24')`, total: count() })
+    .select({ hour: seoulHour, count: count() })
     .from(participations)
     .where(eq(participations.eventId, eventId))
-    .groupBy(sql`to_char(${participations.createdAt}, 'HH24')`);
+    .groupBy(seoulHour);
+  const byStore = await db
+    .select({
+      id: stores.id,
+      name: stores.name,
+      redeemed: sql<number>`count(${redemptions.id}) filter (where ${participations.eventId} = ${eventId})::int`,
+    })
+    .from(stores)
+    .leftJoin(redemptions, eq(redemptions.storeId, stores.id))
+    .leftJoin(coupons, eq(redemptions.couponId, coupons.id))
+    .leftJoin(participations, eq(coupons.participationId, participations.id))
+    .where(eq(stores.isActive, true))
+    .groupBy(stores.id, stores.name)
+    .orderBy(stores.name);
 
   return {
-    participations: participationTotal?.value ?? 0,
-    coupons: couponTotal?.value ?? 0,
-    redemptions: redemptionTotal?.value ?? 0,
+    participants: participationTotal?.value ?? 0,
+    issued: couponTotal?.value ?? 0,
+    redeemed: redemptionTotal?.value ?? 0,
     bySign,
     byHour,
+    byStore,
   };
 }
