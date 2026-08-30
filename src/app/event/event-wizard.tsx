@@ -18,7 +18,6 @@ type Draft = {
   spot: string;
   wish: string;
   requiredConsent: boolean;
-  optionalConsent: boolean;
 };
 
 type EventWizardProps = {
@@ -30,7 +29,7 @@ type EventWizardProps = {
 
 function draftFromStorage(initialSign?: ZodiacSign["slug"], initialSpot?: string): Draft {
   if (typeof window === "undefined") {
-    return { sign: initialSign ?? "", spot: initialSpot ?? "", wish: "", requiredConsent: false, optionalConsent: false };
+    return { sign: initialSign ?? "", spot: initialSpot ?? "", wish: "", requiredConsent: false };
   }
 
   try {
@@ -41,10 +40,9 @@ function draftFromStorage(initialSign?: ZodiacSign["slug"], initialSpot?: string
       spot: initialSpot ?? (typeof stored.spot === "string" ? stored.spot.slice(0, 100) : ""),
       wish: typeof stored.wish === "string" ? stored.wish.slice(0, 40) : "",
       requiredConsent: stored.requiredConsent === true,
-      optionalConsent: stored.optionalConsent === true,
     };
   } catch {
-    return { sign: initialSign ?? "", spot: initialSpot ?? "", wish: "", requiredConsent: false, optionalConsent: false };
+    return { sign: initialSign ?? "", spot: initialSpot ?? "", wish: "", requiredConsent: false };
   }
 }
 
@@ -132,7 +130,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
       const response = await fetch("/api/participations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(draft),
+        body: JSON.stringify({ ...draft, optionalConsent: false }),
       });
       const data = await response.json() as { participationId?: string; message?: string };
       if (!response.ok || !data.participationId) throw new Error(data.message ?? "참여를 저장하지 못했습니다.");
@@ -193,7 +191,6 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
                 <label className="wish-field" htmlFor="wish" data-at-limit={draft.wish.length === 40 || undefined}><span className="sr-only">소원</span><textarea id="wish" value={draft.wish} maxLength={40} onChange={(event) => setField("wish", event.target.value)} placeholder="별에게 전할 나의 소원" rows={3} /><small data-near-limit={draft.wish.length >= 35 || undefined} data-at-limit={draft.wish.length === 40 || undefined}>{draft.wish.length}/40자</small></label>
                 <div className="consent-boxes">
                   <label><input type="checkbox" checked={draft.requiredConsent} onChange={(event) => setField("requiredConsent", event.target.checked)} /><span><strong>[필수] 이벤트 참여 및 카드·쿠폰 발급 동의</strong><small>소원 카드와 쿠폰을 만들고 보관하는 데 필요해요.</small></span></label>
-                  <label><input type="checkbox" checked={draft.optionalConsent} onChange={(event) => setField("optionalConsent", event.target.checked)} /><span><strong>[선택] 다음 이벤트 소식 받기</strong><small>동의하지 않아도 이벤트에 참여할 수 있어요.</small></span></label>
                 </div>
               </section>
               <section className="identity-panel" aria-labelledby="identity-title">

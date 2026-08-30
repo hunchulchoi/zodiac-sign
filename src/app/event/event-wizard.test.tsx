@@ -45,7 +45,9 @@ describe("EventWizard zodiac selection", () => {
     expect(screen.getByRole("textbox", { name: /^소원/ })).toBeTruthy();
   });
 
-  it("restores the wish and consent after an authentication redirect", () => {
+  it("restores the wish and required consent without carrying an undefined marketing consent", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ participationId: "participation-1" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
     sessionStorage.setItem("zodiac-event-draft", JSON.stringify({
       sign: "leo",
       spot: "garden-a",
@@ -58,7 +60,11 @@ describe("EventWizard zodiac selection", () => {
 
     expect((screen.getByRole("textbox", { name: /^소원/ }) as HTMLTextAreaElement).value).toBe("우리 가족 모두 건강하기");
     expect((screen.getByLabelText(/필수.*이벤트 참여/) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByLabelText(/선택.*다음 이벤트/) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByLabelText(/선택.*다음 이벤트/)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /이벤트 참여하기/ }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string).optionalConsent).toBe(false);
   });
 
   it("warns as the wish approaches and reaches the 40 character limit", () => {

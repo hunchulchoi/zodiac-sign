@@ -11,7 +11,7 @@ export const participationInputSchema = z.object({
   wish: z.string().trim().min(1, "소원을 입력해 주세요.").max(40, "소원은 40자 이하로 입력해 주세요."),
   spot: optionalSpot,
   requiredConsent: z.literal(true, { error: "필수 동의가 필요합니다." }),
-  optionalConsent: z.boolean({ error: "선택 동의 값을 확인해 주세요." }),
+  optionalConsent: z.literal(false, { error: "선택 동의는 현재 수집하지 않습니다." }),
 });
 
 export type ParticipationInput = z.infer<typeof participationInputSchema>;
