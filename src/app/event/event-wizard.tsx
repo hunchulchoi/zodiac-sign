@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ZODIAC_SIGNS, type ZodiacSign } from "@/features/zodiac/catalog";
 
@@ -34,9 +34,15 @@ function draftFromStorage(initialSign?: ZodiacSign["slug"], initialSpot?: string
   }
 
   try {
-    const stored = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY) ?? "{}") as Partial<Pick<Draft, "sign" | "spot">>;
+    const stored = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY) ?? "{}") as Partial<Draft>;
     const sign = initialSign ?? (ZODIAC_SIGNS.some((item) => item.slug === stored.sign) ? stored.sign : "");
-    return { sign: sign as Draft["sign"], spot: initialSpot ?? stored.spot ?? "", wish: "", requiredConsent: false, optionalConsent: false };
+    return {
+      sign: sign as Draft["sign"],
+      spot: initialSpot ?? (typeof stored.spot === "string" ? stored.spot.slice(0, 100) : ""),
+      wish: typeof stored.wish === "string" ? stored.wish.slice(0, 40) : "",
+      requiredConsent: stored.requiredConsent === true,
+      optionalConsent: stored.optionalConsent === true,
+    };
   } catch {
     return { sign: initialSign ?? "", spot: initialSpot ?? "", wish: "", requiredConsent: false, optionalConsent: false };
   }
@@ -44,16 +50,33 @@ function draftFromStorage(initialSign?: ZodiacSign["slug"], initialSpot?: string
 
 export function EventWizard({ initialSign, initialSpot, authenticated, authError }: EventWizardProps) {
   const router = useRouter();
-  const [step, setStep] = useState(initialSign ? 2 : 1);
   const [draft, setDraft] = useState<Draft>(() => draftFromStorage(initialSign, initialSpot));
+  const [step, setStep] = useState(() => initialSign || draft.sign ? 2 : 1);
   const [isAuthenticated, setIsAuthenticated] = useState(authenticated);
   const [error, setError] = useState(authError ?? "");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isParticipationSubmitting, setIsParticipationSubmitting] = useState(false);
+  const [isSubmissionDelayed, setIsSubmissionDelayed] = useState(false);
+  const [isSelecting, setIsSelecting] = useState(false);
+  const selectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const selectedSign = useMemo(() => ZODIAC_SIGNS.find((item) => item.slug === draft.sign), [draft.sign]);
 
   useEffect(() => {
-    sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ sign: draft.sign, spot: draft.spot }));
-  }, [draft.sign, draft.spot]);
+    sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  }, [draft]);
+
+  useEffect(() => () => {
+    if (selectionTimer.current) clearTimeout(selectionTimer.current);
+  }, []);
+
+  useEffect(() => {
+    if (!isParticipationSubmitting) {
+      setIsSubmissionDelayed(false);
+      return;
+    }
+    const timer = setTimeout(() => setIsSubmissionDelayed(true), 8_000);
+    return () => clearTimeout(timer);
+  }, [isParticipationSubmitting]);
 
   function setField<K extends keyof Draft>(field: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -61,8 +84,13 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
   }
 
   function selectSign(sign: ZodiacSign["slug"]) {
+    if (isSelecting) return;
     setField("sign", sign);
-    setStep(2);
+    setIsSelecting(true);
+    selectionTimer.current = setTimeout(() => {
+      setStep(2);
+      setIsSelecting(false);
+    }, 260);
   }
 
   async function authenticateDemo(persona: (typeof demoPersonas)[number]["id"]) {
@@ -98,6 +126,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
       return;
     }
     setIsSubmitting(true);
+    setIsParticipationSubmitting(true);
     setError("");
     try {
       const response = await fetch("/api/participations", {
@@ -111,8 +140,8 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
       router.push(`/event/result/${data.participationId}`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "참여를 저장하지 못했습니다.");
-    } finally {
       setIsSubmitting(false);
+      setIsParticipationSubmitting(false);
     }
   }
 
@@ -144,7 +173,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
             <div className="zodiac-grid" role="radiogroup" aria-label="별자리 선택">
               {ZODIAC_SIGNS.map((sign) => {
                 const selected = draft.sign === sign.slug;
-                return <button className="zodiac-choice" data-selected={selected || undefined} key={sign.slug} onClick={() => selectSign(sign.slug)} role="radio" aria-checked={selected} style={{ "--sign-color": sign.accentColor } as CSSProperties} type="button"><span aria-hidden="true">✦</span><strong>{sign.koreanName}</strong><small>{sign.dateRange}</small></button>;
+                return <button className="zodiac-choice" data-selected={selected || undefined} data-confirming={selected && isSelecting || undefined} disabled={isSelecting} key={sign.slug} onClick={() => selectSign(sign.slug)} role="radio" aria-checked={selected} style={{ "--sign-color": sign.accentColor } as CSSProperties} type="button"><span aria-hidden="true">✦</span><strong>{sign.koreanName}</strong><small>{sign.dateRange}</small></button>;
               })}
             </div>
           </div>
@@ -161,7 +190,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
                 <h2 id="wish-title">소원을 적고 이벤트에 응모하세요</h2>
                 <p className="panel-copy">소원 카드를 만들고 매장에서 사용할 수 있는 쿠폰을 받아보세요.</p>
                 <div className="wish-examples" aria-label="소원 예시"><span>예시</span><button type="button" onClick={() => setField("wish", "오늘도 건강하고 웃는 하루")}>오늘도 건강하고 웃는 하루</button><button type="button" onClick={() => setField("wish", "소중한 사람과 행복한 시간")}>소중한 사람과 행복한 시간</button></div>
-                <label className="wish-field" htmlFor="wish"><span className="sr-only">소원</span><textarea id="wish" value={draft.wish} maxLength={40} onChange={(event) => setField("wish", event.target.value)} placeholder="별에게 전할 나의 소원" rows={3} /><small><strong>{draft.wish.length}</strong>/40</small></label>
+                <label className="wish-field" htmlFor="wish" data-at-limit={draft.wish.length === 40 || undefined}><span className="sr-only">소원</span><textarea id="wish" value={draft.wish} maxLength={40} onChange={(event) => setField("wish", event.target.value)} placeholder="별에게 전할 나의 소원" rows={3} /><small data-near-limit={draft.wish.length >= 35 || undefined} data-at-limit={draft.wish.length === 40 || undefined}>{draft.wish.length}/40자</small></label>
                 <div className="consent-boxes">
                   <label><input type="checkbox" checked={draft.requiredConsent} onChange={(event) => setField("requiredConsent", event.target.checked)} /><span><strong>[필수] 이벤트 참여 및 카드·쿠폰 발급 동의</strong><small>소원 카드와 쿠폰을 만들고 보관하는 데 필요해요.</small></span></label>
                   <label><input type="checkbox" checked={draft.optionalConsent} onChange={(event) => setField("optionalConsent", event.target.checked)} /><span><strong>[선택] 다음 이벤트 소식 받기</strong><small>동의하지 않아도 이벤트에 참여할 수 있어요.</small></span></label>
@@ -185,6 +214,11 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
         <button className="back-button" type="button" onClick={() => { setStep((current) => current - 1); setError(""); }}>이전</button>
         <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !isAuthenticated}>{isSubmitting ? "별빛을 모으는 중" : "이벤트 참여하기"} <span aria-hidden="true">✦</span></button>
       </footer>}
+      {isParticipationSubmitting && <div className="submission-overlay" role="status" aria-live="polite">
+        <div className="submission-constellation" aria-hidden="true"><i /><i /><i /><i /><span /></div>
+        <strong>소원을 별빛으로 엮고 있어요</strong>
+        <p>{isSubmissionDelayed ? "시간이 조금 걸리고 있어요. 입력 내용은 안전하게 보관되어 있으니 잠시만 기다려 주세요." : "나만의 결과 카드를 준비하고 있어요."}</p>
+      </div>}
     </section>
   );
 }

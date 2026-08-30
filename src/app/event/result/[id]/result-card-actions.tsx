@@ -54,6 +54,7 @@ export function ResultCardActions({ participationId, imageUrl, failed }: { parti
 
   return <section className="result-actions" aria-label="카드 저장 및 다음 단계">
     <button className="result-save" type="button" onClick={saveOrShare}>카드 저장하기 <span aria-hidden="true">↓</span></button>
+    <p className="save-guide"><span aria-hidden="true">☝</span> 저장이 안 되면 이미지를 길게 눌러 주세요.</p>
     <Link className="coupon-cta" href={`/event/coupon/${participationId}`}>현장 쿠폰 받기</Link>
     <button className="hashtag-action" type="button" onClick={copyCaption}># 해시태그 복사하기</button>
     {notice && <p className="copy-toast" role="status">{notice}</p>}

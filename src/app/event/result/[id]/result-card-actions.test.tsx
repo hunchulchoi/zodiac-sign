@@ -11,6 +11,7 @@ describe("ResultCardActions", () => {
     render(<ResultCardActions participationId="participation-1" imageUrl="/api/participations/participation-1/card/image" failed={false} />);
     const coupon = screen.getByRole("link", { name: /현장 쿠폰 받기/ });
     expect(coupon.getAttribute("href")).toBe("/event/coupon/participation-1");
+    expect(screen.getByText("저장이 안 되면 이미지를 길게 눌러 주세요.")).toBeTruthy();
   });
 
   it("offers a Korean retry action when card generation failed", async () => {

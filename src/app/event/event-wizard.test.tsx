@@ -1,22 +1,30 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EventWizard } from "./event-wizard";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: pushMock }) }));
 
 afterEach(() => {
   cleanup();
   sessionStorage.clear();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  pushMock.mockReset();
 });
 
 describe("EventWizard zodiac selection", () => {
-  it("opens the complete participation form when a zodiac sign is selected", () => {
+  it("confirms the selected sign before opening the participation form", async () => {
+    vi.useFakeTimers();
     render(<EventWizard authenticated={false} />);
 
     expect(screen.queryByRole("button", { name: /다음/ })).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: /양자리/ }));
+    expect(screen.getByRole("radio", { name: /양자리/ }).getAttribute("data-selected")).toBe("true");
+    expect(screen.queryByRole("heading", { name: "별빛이 건네는 오늘의 안내" })).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(260));
 
     expect(screen.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" })).toBeTruthy();
     expect(screen.queryByText("참여하면 받을 수 있어요")).toBeNull();
@@ -35,5 +43,55 @@ describe("EventWizard zodiac selection", () => {
     expect(screen.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" })).toBeTruthy();
     expect(screen.getByText("사자자리")).toBeTruthy();
     expect(screen.getByRole("textbox", { name: /^소원/ })).toBeTruthy();
+  });
+
+  it("restores the wish and consent after an authentication redirect", () => {
+    sessionStorage.setItem("zodiac-event-draft", JSON.stringify({
+      sign: "leo",
+      spot: "garden-a",
+      wish: "우리 가족 모두 건강하기",
+      requiredConsent: true,
+      optionalConsent: true,
+    }));
+
+    render(<EventWizard initialSign="leo" authenticated />);
+
+    expect((screen.getByRole("textbox", { name: /^소원/ }) as HTMLTextAreaElement).value).toBe("우리 가족 모두 건강하기");
+    expect((screen.getByLabelText(/필수.*이벤트 참여/) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText(/선택.*다음 이벤트/) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("warns as the wish approaches and reaches the 40 character limit", () => {
+    render(<EventWizard initialSign="aries" authenticated />);
+    const wish = screen.getByRole("textbox", { name: /^소원/ });
+
+    fireEvent.change(wish, { target: { value: "가".repeat(35) } });
+    expect(screen.getByText("35/40자").getAttribute("data-near-limit")).toBe("true");
+    fireEvent.change(wish, { target: { value: "가".repeat(40) } });
+    expect(screen.getByText("40/40자").getAttribute("data-at-limit")).toBe("true");
+  });
+
+  it("shows progress and a delayed-network message while submitting", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
+    render(<EventWizard initialSign="aries" authenticated />);
+    fireEvent.change(screen.getByRole("textbox", { name: /^소원/ }), { target: { value: "올해도 행복하기" } });
+    fireEvent.click(screen.getByLabelText(/필수.*이벤트 참여/));
+
+    fireEvent.click(screen.getByRole("button", { name: /이벤트 참여하기/ }));
+    expect(screen.getByText("소원을 별빛으로 엮고 있어요")).toBeTruthy();
+    await act(() => vi.advanceTimersByTimeAsync(8_000));
+    expect(screen.getByText(/시간이 조금 걸리고 있어요/)).toBeTruthy();
+  });
+
+  it("keeps the progress overlay visible while the result page is navigating", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ participationId: "participation-1" }), { status: 200 })));
+    render(<EventWizard initialSign="aries" authenticated />);
+    fireEvent.change(screen.getByRole("textbox", { name: /^소원/ }), { target: { value: "올해도 행복하기" } });
+    fireEvent.click(screen.getByLabelText(/필수.*이벤트 참여/));
+
+    fireEvent.click(screen.getByRole("button", { name: /이벤트 참여하기/ }));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith("/event/result/participation-1"));
+    expect(screen.getByText("소원을 별빛으로 엮고 있어요")).toBeTruthy();
   });
 });

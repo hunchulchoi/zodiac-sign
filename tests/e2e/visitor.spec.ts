@@ -4,6 +4,8 @@ import { completeVisitorFlow } from "./helpers";
 test("visitor receives and restores one coupon", async ({ page }) => {
   await completeVisitorFlow(page);
   await page.getByRole("link", { name: "현장 쿠폰 받기" }).click();
+  await expect(page.getByText("직원 확인용", { exact: true })).toBeVisible();
+  await expect(page.getByText(/계산 시 직원에게 보여주세요.*고객 직접 조작 불필요/)).toBeVisible();
   const coupon = page.getByTestId("coupon-code");
   await expect(coupon).toBeVisible();
   const code = await coupon.textContent();
