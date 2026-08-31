@@ -10,6 +10,13 @@ describe("edge protection", () => {
     );
   });
 
+  it("installs a Korean system font for server-rendered result cards", () => {
+    const dockerfile = readFileSync("Dockerfile", "utf8");
+
+    expect(dockerfile).toContain("font-noto-cjk");
+    expect(dockerfile).toContain("fontconfig");
+  });
+
   it("rate limits store PIN login by Traefik's connection source", () => {
     const compose = readFileSync("compose.yaml", "utf8");
     expect(compose).toContain("traefik.http.routers.zodiac-store-login.rule");
