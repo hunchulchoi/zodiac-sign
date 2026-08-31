@@ -1,4 +1,6 @@
 import pptxgen from "pptxgenjs";
+import JSZip from "jszip";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -63,7 +65,12 @@ function screenBand(slide,eyebrow,heading,chips,light=false){
   rect(slide,.24,.18,12.85,.98,light?"111B40":"09132F",{line:"7A673F"});
   label(slide,eyebrow,.48,.31,3.5);
   text(slide,heading,.48,.53,7.3,.42,{size:21,color:C.white,bold:true});
-  let x=8.25; for(const chip of chips){ const w=Math.max(.9,chip.length*.1+.35); pill(slide,"✦ "+chip,x,.5,w,false); x+=w+.1; }
+  const widths=chips.map((chip)=>Math.max(.9,chip.length*.1+.35));
+  const gap=.1;
+  const right=13.09;
+  let x=right-widths.reduce((sum,w)=>sum+w,0)-gap*(chips.length-1);
+  if(x<7.55) throw new Error(`Screen-band chips exceed reserved width: ${heading}`);
+  chips.forEach((chip,index)=>{ pill(slide,"✦ "+chip,x,.5,widths[index],false); x+=widths[index]+gap; });
 }
 
 // 01 Cover
@@ -149,5 +156,37 @@ for(const [n,eye,heading,chips,file,focus] of mobileSlides){
   text(s,"완료 기준",.64,5.86,1.0,.25,{size:10,color:C.gold,bold:true}); let x=1.75; for(const v of ["방문객 무인 완주","쿠폰 중복 사용 차단","기간·매장별 집계","소스·DB·운영 문서 인계"]){pill(s,v,x,5.82,1.8);x+=1.93;} footer(s,12);
 }
 
+async function normalizeAndValidatePackage(){
+  const zip=await JSZip.loadAsync(await fs.readFile(outputPath));
+  const contentTypesFile=zip.file("[Content_Types].xml");
+  if(!contentTypesFile) throw new Error("Missing [Content_Types].xml");
+  let contentTypes=await contentTypesFile.async("string");
+  contentTypes=contentTypes.replace(/<Override\s+PartName="\/ppt\/slideMasters\/([^"]+)"\s+ContentType="[^"]+"\s*\/>/g,(entry,file)=>zip.file(`ppt/slideMasters/${file}`)?entry:"");
+  zip.file("[Content_Types].xml",contentTypes);
+  await fs.writeFile(outputPath,await zip.generateAsync({type:"nodebuffer",compression:"DEFLATE",compressionOptions:{level:9}}));
+
+  const checked=await JSZip.loadAsync(await fs.readFile(outputPath));
+  const checkedTypes=await checked.file("[Content_Types].xml").async("string");
+  const overrides=[...checkedTypes.matchAll(/<Override\s+PartName="\/([^"]+)"/g)].map((match)=>match[1]);
+  const missing=overrides.filter((part)=>!checked.file(part));
+  if(missing.length) throw new Error(`Content type overrides reference missing parts: ${missing.join(", ")}`);
+
+  const slideFiles=Object.keys(checked.files).filter((name)=>/^ppt\/slides\/slide\d+\.xml$/.test(name));
+  if(slideFiles.length!==12) throw new Error(`Expected 12 slides, found ${slideFiles.length}`);
+  const maxX=12192000;
+  const maxY=6858000;
+  for(const slideFile of slideFiles){
+    const xml=await checked.file(slideFile).async("string");
+    const transforms=[...xml.matchAll(/<a:xfrm[^>]*>[\s\S]*?<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/>[\s\S]*?<\/a:xfrm>/g)];
+    for(const match of transforms){
+      const [x,y,w,h]=match.slice(1).map(Number);
+      if(x<0||y<0||x+w>maxX||y+h>maxY) throw new Error(`${slideFile} object outside slide bounds: x=${x}, y=${y}, w=${w}, h=${h}`);
+    }
+    if(!xml.includes(disclaimer)) throw new Error(`${slideFile} is missing editable disclaimer text`);
+    if((xml.match(/<a:t>/g)||[]).length<2) throw new Error(`${slideFile} lacks editable text runs`);
+  }
+}
+
 await pptx.writeFile({ fileName: outputPath });
-console.log(`Wrote ${outputPath}`);
+await normalizeAndValidatePackage();
+console.log(`Wrote and validated ${outputPath}`);
