@@ -4,7 +4,7 @@
 
 **Goal:** Produce a 12-slide, screenshot-led Korean PowerPoint portfolio for the Wishket application.
 
-**Architecture:** Playwright captures sanitized mobile visitor, mobile coupon, store, and desktop admin states from the deployed demo. A reproducible HTML slide deck composes those captures with concise copy; Playwright renders every slide to a 1600×900 PNG and PptxGenJS embeds the rendered slides into a 16:9 `.pptx`, preserving exact visual parity.
+**Architecture:** Playwright captures sanitized mobile visitor, mobile coupon, store, and desktop admin states from an isolated production-mode demo. A reproducible HTML slide deck provides the visual reference and preview PNGs. PptxGenJS recreates each slide with native editable text and shapes while embedding only actual web-screen captures as images.
 
 **Tech Stack:** Playwright, HTML/CSS, Node.js, PptxGenJS, Sharp, PowerPoint Open XML
 
@@ -84,8 +84,8 @@ For every slide assert `scrollWidth === clientWidth`, `scrollHeight === clientHe
 - Modify: `package-lock.json`
 
 **Interfaces:**
-- Consumes: twelve rendered slide PNGs.
-- Produces: a 16:9 PowerPoint with exactly twelve full-slide images and document metadata identifying it as a Wishket portfolio.
+- Consumes: structured slide copy/layout from Task 2 and the eight Task 1 screen captures; rendered slides are visual references only.
+- Produces: a 16:9 PowerPoint with native editable authored text/shapes, rasterized web-screen captures only, and document metadata identifying it as a Wishket portfolio.
 
 - [ ] **Step 1: Add PptxGenJS as a development dependency**
 
@@ -93,11 +93,11 @@ Run `npm install --save-dev pptxgenjs`. Do not add runtime application dependenc
 
 - [ ] **Step 2: Assemble the PowerPoint**
 
-Set `pptx.layout = "LAYOUT_WIDE"`, add one 13.333×7.5-inch image per slide, set Korean title/subject metadata, and write `portfolio/zodiac-event-wishket-portfolio.pptx`.
+Set `pptx.layout = "LAYOUT_WIDE"`, recreate the twelve layouts with native `addText`/shape elements, embed only the actual application screenshots as images, set Korean title/subject metadata, and write `portfolio/zodiac-event-wishket-portfolio.pptx`. All headings, descriptions, bullets, labels, disclaimers, and demo access details must remain editable.
 
 - [ ] **Step 3: Verify the Open XML package**
 
-Use `unzip -t` and inspect `[Content_Types].xml`, `ppt/presentation.xml`, slide XML count, media count, and page size. Expected: valid archive, 12 slide XML files, 12 media images, 16:9 dimensions.
+Use `unzip -t` and inspect `[Content_Types].xml`, `ppt/presentation.xml`, slide XML count, media count, page size, and text runs. Expected: valid archive, 12 slide XML files, raster media limited to app captures/assets, Korean authored copy present as editable XML text, and 16:9 dimensions.
 
 ### Task 4: Final Portfolio QA and Handoff
 
@@ -122,4 +122,4 @@ Confirm 12 slides, 12 disclaimers, eight captures, no missing images, no overflo
 
 - [ ] **Step 4: Document regeneration and deliver files**
 
-Document environment-variable names without values, commands, output paths, and the limitation that the deck uses flattened slide images for visual fidelity. Provide clickable links to the PPT and contact sheet.
+Document environment-variable names without values, commands, output paths, and that authored PPT text/shapes remain editable while app screenshots remain raster images. Provide clickable links to the PPT and contact sheet.
