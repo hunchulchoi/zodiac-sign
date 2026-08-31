@@ -113,6 +113,17 @@ h1 { margin: 12px 0; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1.12;
 .wizard-progress { position: absolute; top: 31px; right: 24px; display: flex; gap: 2px; align-items: baseline; color: rgb(255 250 240 / 55%); font-size: .92rem; font-variant-numeric: tabular-nums; }
 .wizard-progress span:first-child { color: var(--warm-gold); font-size: 1.42rem; font-weight: 800; }
 
+.qr-entry-intro { position: absolute; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; overflow: hidden; padding: 28px; color: var(--ivory); background: radial-gradient(circle at center,color-mix(in srgb,var(--sign-color) 22%,#26346e) 0%,#10152f 58%,#080c20 100%); text-align: center; animation: qr-intro-exit 1.2s var(--motion-ease-emphasized) both; }
+.qr-entry-intro::before { position: absolute; inset: -35%; content: ""; background: conic-gradient(from 12deg,transparent 0 9%,color-mix(in srgb,var(--sign-color) 26%,transparent) 10%,transparent 12% 25%); animation: qr-rays-turn 1.2s ease-out both; }
+.qr-entry-intro .eyebrow { position: relative; margin-top: 26px; color: color-mix(in srgb,var(--sign-color) 74%,#fff4c9); animation: qr-copy-rise .55s .38s var(--motion-ease-out) both; }
+.qr-entry-intro > strong { position: relative; margin-top: 9px; font-size: clamp(1.45rem,6vw,2rem); text-shadow: 0 0 22px color-mix(in srgb,var(--sign-color) 72%,transparent); animation: qr-copy-rise .55s .48s var(--motion-ease-out) both; }
+.qr-entry-constellation { position: relative; display: grid; width: 142px; height: 142px; place-items: center; border: 1px solid color-mix(in srgb,var(--sign-color) 55%,transparent); border-radius: 50%; box-shadow: 0 0 24px color-mix(in srgb,var(--sign-color) 38%,transparent),inset 0 0 35px color-mix(in srgb,var(--sign-color) 13%,transparent); animation: qr-sign-arrive .78s var(--motion-ease-emphasized) both; }
+.qr-entry-constellation .zodiac-image { width: 98px; height: 98px; filter: drop-shadow(0 0 12px var(--sign-color)); }
+.qr-entry-constellation path { stroke-dasharray: 110; stroke-dashoffset: 110; animation: qr-sign-draw .72s .16s var(--motion-ease-out) forwards; }
+.qr-entry-constellation circle { opacity: 0; animation: qr-star-pop .35s var(--motion-ease-out) forwards; }
+.qr-entry-constellation circle:nth-of-type(1) { animation-delay: .2s; }.qr-entry-constellation circle:nth-of-type(2) { animation-delay: .38s; }.qr-entry-constellation circle:nth-of-type(3) { animation-delay: .56s; }
+.qr-entry-burst { position: absolute; inset: 0; pointer-events: none; }.qr-entry-burst i { position: absolute; top: 50%; left: 50%; width: 5px; height: 5px; border-radius: 50%; background: var(--ivory); box-shadow: 0 0 14px 5px color-mix(in srgb,var(--sign-color) 65%,transparent); animation: qr-star-scatter .8s var(--motion-ease-out) both; }.qr-entry-burst i:nth-child(1) { --star-x: -128px; --star-y: -145px; }.qr-entry-burst i:nth-child(2) { --star-x: 142px; --star-y: -104px; animation-delay: .08s; }.qr-entry-burst i:nth-child(3) { --star-x: -166px; --star-y: 38px; animation-delay: .14s; }.qr-entry-burst i:nth-child(4) { --star-x: 158px; --star-y: 74px; animation-delay: .2s; }.qr-entry-burst i:nth-child(5) { --star-x: -83px; --star-y: 158px; animation-delay: .26s; }.qr-entry-burst i:nth-child(6) { --star-x: 74px; --star-y: 169px; animation-delay: .32s; }
+
 .ambient-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .star { position: absolute; display: block; width: 3px; height: 3px; border-radius: 50%; background: #fffaf0; box-shadow: 0 0 10px 2px rgb(255 250 240 / 48%); animation: ambient-twinkle 3.8s ease-in-out infinite alternate; }
 .star-a { top: 6%; left: 7%; } .star-b { top: 10%; left: 74%; animation-delay: -.8s; } .star-c { top: 22%; left: 92%; animation-delay: -2.3s; } .star-d { top: 35%; left: 8%; animation-delay: -1.5s; } .star-e { top: 45%; left: 88%; animation-delay: -2.8s; } .star-f { top: 60%; left: 4%; animation-delay: -.4s; } .star-g { top: 71%; left: 94%; animation-delay: -1.8s; } .star-h { top: 84%; left: 12%; animation-delay: -3.1s; } .star-i { top: 91%; left: 76%; animation-delay: -1.2s; } .star-j { top: 28%; left: 58%; animation-delay: -2.5s; } .star-k { top: 54%; left: 72%; animation-delay: -.2s; } .star-l { top: 78%; left: 48%; animation-delay: -2s; }
@@ -179,6 +190,13 @@ h1 { margin: 12px 0; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1.12;
 @keyframes cta-ready { from { transform: scale(.98); box-shadow: 0 0 0 rgb(213 174 88 / 0%); } to { transform: scale(1); box-shadow: 0 10px 30px rgb(213 174 88 / 30%); } }
 @keyframes submission-trace { from { opacity: .35; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
 @keyframes orbit-glow { from { transform: scale(.96); box-shadow: 0 0 18px rgb(213 174 88 / 16%); } to { transform: scale(1.04); box-shadow: 0 0 38px rgb(213 174 88 / 43%); } }
+@keyframes qr-intro-exit { 0%,78% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes qr-rays-turn { from { opacity: 0; transform: scale(.55) rotate(-18deg); } 45% { opacity: 1; } to { opacity: .15; transform: scale(1.1) rotate(8deg); } }
+@keyframes qr-sign-arrive { from { opacity: 0; transform: scale(.35) rotate(-9deg); } 62% { opacity: 1; transform: scale(1.08) rotate(2deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes qr-sign-draw { to { stroke-dashoffset: 0; } }
+@keyframes qr-star-pop { from { opacity: 0; transform: scale(.2); transform-origin: center; } to { opacity: 1; transform: scale(1); transform-origin: center; } }
+@keyframes qr-star-scatter { from { opacity: 0; transform: translate(-50%,-50%) scale(.2); } 38% { opacity: 1; } to { opacity: .12; transform: translate(calc(-50% + var(--star-x)),calc(-50% + var(--star-y))) scale(1.25); } }
+@keyframes qr-copy-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (min-width: 620px) { .event-shell { padding: 40px; }.wizard-header { padding: 36px 36px 22px; }.wizard-stage { padding: 0 36px 26px; }.wizard-actions { padding-left: 36px; padding-right: 36px; }.wizard-error { margin-left: 36px; margin-right: 36px; }.zodiac-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 

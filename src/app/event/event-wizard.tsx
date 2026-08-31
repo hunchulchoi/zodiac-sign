@@ -79,8 +79,19 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
   const [isParticipationSubmitting, setIsParticipationSubmitting] = useState(false);
   const [isSubmissionDelayed, setIsSubmissionDelayed] = useState(false);
   const [isSelecting, setIsSelecting] = useState(false);
+  const [showQrIntro, setShowQrIntro] = useState(Boolean(initialSign));
   const selectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const selectedSign = useMemo(() => ZODIAC_SIGNS.find((item) => item.slug === draft.sign), [draft.sign]);
+
+  useEffect(() => {
+    if (!initialSign) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setShowQrIntro(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowQrIntro(false), 1200);
+    return () => window.clearTimeout(timer);
+  }, [initialSign]);
 
   useEffect(() => {
     try { sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft)); } catch { /* Continue without draft recovery. */ }
@@ -164,6 +175,12 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
 
   return (
     <section className="wizard-card" aria-labelledby="event-title">
+      {showQrIntro && selectedSign && <div className="qr-entry-intro" role="status" aria-live="polite" style={{ "--sign-color": selectedSign.accentColor } as CSSProperties}>
+        <div className="qr-entry-burst" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
+        <div className="qr-entry-constellation" aria-hidden="true"><ZodiacConstellation sign={selectedSign} /></div>
+        <p className="eyebrow">QR STAR FOUND</p>
+        <strong>{selectedSign.koreanName}의 별빛을 발견했어요</strong>
+      </div>}
       <div className="ambient-stars" aria-hidden="true">
         {stars.map((star) => <i className={`star star-${star}`} key={star} />)}
       </div>

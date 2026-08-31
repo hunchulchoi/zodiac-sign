@@ -19,6 +19,24 @@ afterEach(() => {
 });
 
 describe("EventWizard zodiac selection", () => {
+  it("reveals a QR-linked zodiac flow after a short constellation intro", () => {
+    vi.useFakeTimers();
+    render(<EventWizard initialSign="leo" />);
+
+    expect(screen.getByRole("status").textContent).toContain("사자자리의 별빛을 발견했어요");
+    act(() => vi.advanceTimersByTime(1200));
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" })).not.toBeNull();
+  });
+
+  it("skips the QR intro when reduced motion is requested", () => {
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: true }));
+    render(<EventWizard initialSign="leo" />);
+
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" })).not.toBeNull();
+  });
+
   it("submits without login and stores browser recovery identifiers", async () => {
     const participationId = "11111111-1111-4111-8111-111111111111";
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ participationId }), { status: 201 })));
