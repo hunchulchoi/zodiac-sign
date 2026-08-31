@@ -19,14 +19,16 @@ afterEach(() => {
 });
 
 describe("EventWizard zodiac selection", () => {
-  it("reveals a QR-linked zodiac flow after a short constellation intro", () => {
+  it("keeps a QR-linked zodiac intro readable before revealing the flow", () => {
     vi.useFakeTimers();
     render(<EventWizard initialSign="leo" />);
 
     const intro = screen.getByRole("status");
     expect(intro.textContent).toContain("사자자리의 별빛을 발견했어요");
     expect(intro.style.position).toBe("fixed");
-    act(() => vi.advanceTimersByTime(1200));
+    act(() => vi.advanceTimersByTime(2500));
+    expect(screen.getByRole("status")).toBe(intro);
+    act(() => vi.advanceTimersByTime(500));
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" })).not.toBeNull();
   });

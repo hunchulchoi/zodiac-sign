@@ -89,7 +89,7 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
       setShowQrIntro(false);
       return;
     }
-    const timer = window.setTimeout(() => setShowQrIntro(false), 1200);
+    const timer = window.setTimeout(() => setShowQrIntro(false), 3000);
     return () => window.clearTimeout(timer);
   }, [initialSign]);
 

@@ -113,7 +113,7 @@ h1 { margin: 12px 0; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1.12;
 .wizard-progress { position: absolute; top: 31px; right: 24px; display: flex; gap: 2px; align-items: baseline; color: rgb(255 250 240 / 55%); font-size: .92rem; font-variant-numeric: tabular-nums; }
 .wizard-progress span:first-child { color: var(--warm-gold); font-size: 1.42rem; font-weight: 800; }
 
-.qr-entry-intro { inset: 0; z-index: 100; display: grid; width: 100vw; height: 100dvh; place-content: center; justify-items: center; overflow: hidden; padding: max(28px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left)); color: var(--ivory); background: radial-gradient(circle at center,color-mix(in srgb,var(--sign-color) 22%,#26346e) 0%,#10152f 58%,#080c20 100%); text-align: center; animation: qr-intro-exit 1.2s var(--motion-ease-emphasized) both; }
+.qr-entry-intro { inset: 0; z-index: 100; display: grid; width: 100vw; height: 100dvh; place-content: center; justify-items: center; overflow: hidden; padding: max(28px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left)); color: var(--ivory); background: radial-gradient(circle at center,color-mix(in srgb,var(--sign-color) 22%,#26346e) 0%,#10152f 58%,#080c20 100%); text-align: center; animation: qr-intro-exit 3s var(--motion-ease-emphasized) both; }
 .qr-entry-intro::before { position: absolute; inset: -35%; content: ""; background: conic-gradient(from 12deg,transparent 0 9%,color-mix(in srgb,var(--sign-color) 26%,transparent) 10%,transparent 12% 25%); animation: qr-rays-turn 1.2s ease-out both; }
 .qr-entry-intro .eyebrow { position: relative; margin-top: 26px; color: color-mix(in srgb,var(--sign-color) 74%,#fff4c9); animation: qr-copy-rise .55s .38s var(--motion-ease-out) both; }
 .qr-entry-intro > strong { position: relative; margin-top: 9px; font-size: clamp(1.45rem,6vw,2rem); text-shadow: 0 0 22px color-mix(in srgb,var(--sign-color) 72%,transparent); animation: qr-copy-rise .55s .48s var(--motion-ease-out) both; }
@@ -190,7 +190,7 @@ h1 { margin: 12px 0; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1.12;
 @keyframes cta-ready { from { transform: scale(.98); box-shadow: 0 0 0 rgb(213 174 88 / 0%); } to { transform: scale(1); box-shadow: 0 10px 30px rgb(213 174 88 / 30%); } }
 @keyframes submission-trace { from { opacity: .35; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
 @keyframes orbit-glow { from { transform: scale(.96); box-shadow: 0 0 18px rgb(213 174 88 / 16%); } to { transform: scale(1.04); box-shadow: 0 0 38px rgb(213 174 88 / 43%); } }
-@keyframes qr-intro-exit { 0%,78% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes qr-intro-exit { 0%,84% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
 @keyframes qr-rays-turn { from { opacity: 0; transform: scale(.55) rotate(-18deg); } 45% { opacity: 1; } to { opacity: .15; transform: scale(1.1) rotate(8deg); } }
 @keyframes qr-sign-arrive { from { opacity: 0; transform: scale(.35) rotate(-9deg); } 62% { opacity: 1; transform: scale(1.08) rotate(2deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes qr-sign-draw { to { stroke-dashoffset: 0; } }
