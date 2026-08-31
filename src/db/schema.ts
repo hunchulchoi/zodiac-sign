@@ -63,6 +63,18 @@ export const participations = pgTable(
   ],
 );
 
+export const eventPageViews = pgTable(
+  "event_page_views",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+    sign: varchar("sign", { length: 24 }),
+    spot: varchar("spot", { length: 100 }),
+    viewedAt: timestamp("viewed_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("event_page_views_event_viewed_idx").on(table.eventId, table.viewedAt)],
+);
+
 export const consents = pgTable(
   "consents",
   {
