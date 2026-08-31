@@ -1,12 +1,21 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { redeemCoupon } from "@/features/coupons/service";
+import { listRecentStoreRedemptions, redeemCoupon } from "@/features/coupons/service";
 import { findActiveStoreBySlug } from "@/features/store/repository";
 import { hasValidOrigin } from "@/features/store/request";
 import { readStoreSession, STORE_SESSION_COOKIE } from "@/features/store/session";
 
 const input = z.object({ code: z.string().min(1).max(32) });
+
+export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const session = await readStoreSession((await cookies()).get(STORE_SESSION_COOKIE)?.value, slug);
+  if (!session) return NextResponse.json({ message: "매장 인증이 필요합니다." }, { status: 401 });
+  const store = await findActiveStoreBySlug(slug);
+  if (!store || store.id !== session.storeId) return NextResponse.json({ message: "매장 인증이 필요합니다." }, { status: 401 });
+  return NextResponse.json({ history: await listRecentStoreRedemptions(session.storeId) });
+}
 
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   if (!hasValidOrigin(request)) return NextResponse.json({ message: "요청을 확인할 수 없습니다." }, { status: 403 });

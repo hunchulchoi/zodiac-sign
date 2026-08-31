@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { coupons, redemptions, stores } from "@/db/schema";
 
@@ -72,4 +72,14 @@ export async function redeemIssuedCouponWithDetails(storeId: string, code: strin
       .where(eq(coupons.code, code));
     return existing ? { status: "ALREADY_REDEEMED", ...existing } : { status: "NOT_FOUND" };
   });
+}
+
+export async function findRecentStoreRedemptions(storeId: string, limit = 20) {
+  return db
+    .select({ code: coupons.code, redeemedAt: redemptions.redeemedAt })
+    .from(redemptions)
+    .innerJoin(coupons, eq(redemptions.couponId, coupons.id))
+    .where(eq(redemptions.storeId, storeId))
+    .orderBy(desc(redemptions.redeemedAt))
+    .limit(limit);
 }

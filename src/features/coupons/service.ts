@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { coupons, participations, users } from "@/db/schema";
 import { generateCouponCode, normalizeCouponCode } from "./code";
-import { createOrRestoreCoupon, redeemIssuedCouponWithDetails } from "./repository";
+import { createOrRestoreCoupon, findRecentStoreRedemptions, redeemIssuedCouponWithDetails } from "./repository";
 
 export class CouponServiceError extends Error {
   constructor(public code: "NOT_FOUND" | "INVALID_CODE", message: string) { super(message); }
@@ -35,4 +35,8 @@ export async function redeemCoupon(storeId: string, rawCode: string) {
   const code = normalizeCouponCode(rawCode);
   if (!code) return { status: "NOT_FOUND" as const };
   return redeemIssuedCouponWithDetails(storeId, code);
+}
+
+export async function listRecentStoreRedemptions(storeId: string) {
+  return findRecentStoreRedemptions(storeId, 20);
 }
