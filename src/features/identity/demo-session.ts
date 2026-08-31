@@ -13,11 +13,11 @@ function signingSecret() {
   return new TextEncoder().encode(env().SESSION_SECRET);
 }
 
-async function sign(payload: Record<string, string>) {
+async function sign(payload: Record<string, string>, expiration = "2h") {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("2h")
+    .setExpirationTime(expiration)
     .sign(signingSecret());
 }
 
@@ -26,8 +26,8 @@ async function verify(value: string) {
   return payload;
 }
 
-export function createIdentitySession(identity: Identity) {
-  return sign({ identityKey: identity.identityKey, provider: identity.provider });
+export function createIdentitySession(identity: Identity, expiration = "2h") {
+  return sign({ identityKey: identity.identityKey, provider: identity.provider }, expiration);
 }
 
 export async function readIdentitySession(value: string | undefined): Promise<Identity | undefined> {
