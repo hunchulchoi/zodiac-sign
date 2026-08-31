@@ -16,6 +16,16 @@ afterEach(() => {
 });
 
 describe("EventWizard zodiac selection", () => {
+  it("shows a distinct constellation image for every zodiac choice", () => {
+    const { container } = render(<EventWizard authenticated={false} />);
+    const images = [...container.querySelectorAll<SVGElement>("[data-zodiac-image]")];
+
+    expect(images).toHaveLength(12);
+    expect(new Set(images.map((image) => image.getAttribute("data-zodiac-image"))).size).toBe(12);
+    expect(new Set(images.map((image) => image.querySelector("path")?.getAttribute("d"))).size).toBe(12);
+    expect(new Set(images.map((image) => [...image.querySelectorAll("circle")].map((star) => `${star.getAttribute("cx")},${star.getAttribute("cy")}`).join(" "))).size).toBe(12);
+  });
+
   it("confirms the selected sign before opening the participation form", async () => {
     vi.useFakeTimers();
     render(<EventWizard authenticated={false} />);

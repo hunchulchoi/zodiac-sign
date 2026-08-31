@@ -121,10 +121,13 @@ h1 { margin: 12px 0; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1.12;
 .constellation circle { fill: var(--ivory); filter: drop-shadow(0 0 4px var(--warm-gold)); }
 
 .zodiac-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 16px; }
-.zodiac-choice { min-height: 70px; display: grid; grid-template-columns: 20px 1fr; align-items: center; gap: 0 6px; padding: 10px; color: var(--ivory); text-align: left; border: 1px solid rgb(255 255 255 / 14%); border-radius: 14px; background: rgb(255 255 255 / 5%); cursor: pointer; transition: transform var(--motion-duration-fast) var(--motion-ease-out), border-color var(--motion-duration-fast), background var(--motion-duration-fast), box-shadow var(--motion-duration-fast); }
-.zodiac-choice > span { grid-row: span 2; color: var(--sign-color); font-size: 1.15rem; text-shadow: 0 0 12px var(--sign-color); }
+.zodiac-choice { min-height: 76px; display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 0 8px; padding: 10px; color: var(--ivory); text-align: left; border: 1px solid rgb(255 255 255 / 14%); border-radius: 14px; background: rgb(255 255 255 / 5%); cursor: pointer; transition: transform var(--motion-duration-fast) var(--motion-ease-out), border-color var(--motion-duration-fast), background var(--motion-duration-fast), box-shadow var(--motion-duration-fast); }
+.zodiac-image { grid-row: span 2; display: grid; width: 38px; height: 38px; place-items: center; color: var(--sign-color); filter: drop-shadow(0 0 7px var(--sign-color)); }
+.zodiac-image svg { width: 100%; height: 100%; overflow: visible; }
+.zodiac-image path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.zodiac-image circle { fill: var(--ivory); stroke: currentColor; stroke-width: .7; }
 .zodiac-choice strong { font-size: .94rem; }
-.zodiac-choice small { color: #cdccd3; font-size: .68rem; white-space: nowrap; }
+.zodiac-choice small { color: #cdccd3; font-size: .68rem; line-height: 1.35; overflow-wrap: anywhere; }
 .zodiac-choice:hover, .zodiac-choice:focus-visible { border-color: var(--sign-color); transform: translateY(-2px); }
 .zodiac-choice[data-selected] { border-color: var(--sign-color); background: color-mix(in srgb, var(--sign-color) 22%, #17204a); box-shadow: 0 7px 22px color-mix(in srgb, var(--sign-color) 22%, transparent); animation: choice-pulse .5s var(--motion-ease-out); }
 .zodiac-choice[data-confirming] { animation: choice-confirm .26s var(--motion-ease-out) both; }
