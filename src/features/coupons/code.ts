@@ -9,5 +9,13 @@ export function generateCouponCode(): string {
 
 export function normalizeCouponCode(value: string): string | undefined {
   const normalized = value.trim().toUpperCase().replace(/\s+/g, "");
-  return couponPattern.test(normalized) ? normalized : undefined;
+  const grouped = normalized.match(/^STAR-([A-HJ-NP-Z2-9]{4})-?([A-HJ-NP-Z2-9]{4})$/);
+  const compact = grouped ? `STAR-${grouped[1]}${grouped[2]}` : normalized;
+  return couponPattern.test(compact) ? compact : undefined;
+}
+
+export function formatCouponCode(value: string): string {
+  const normalized = normalizeCouponCode(value);
+  if (!normalized) return value;
+  return `${normalized.slice(0, 9)}-${normalized.slice(9)}`;
 }

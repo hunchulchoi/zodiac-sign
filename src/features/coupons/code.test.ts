@@ -10,6 +10,7 @@ describe("coupon codes", () => {
 
   it("normalizes spaces and lowercase without accepting punctuation", () => {
     expect(normalizeCouponCode(" star-abcd 2345 ")).toBe("STAR-ABCD2345");
+    expect(normalizeCouponCode("STAR-ABCD-EFGH")).toBe("STAR-ABCDEFGH");
     expect(normalizeCouponCode("STAR-ABCD-2345!")).toBeUndefined();
   });
 });
