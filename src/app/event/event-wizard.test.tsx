@@ -48,11 +48,12 @@ describe("EventWizard zodiac selection", () => {
   });
 
   it("shows guidance immediately for a sign-specific QR entry", () => {
-    render(<EventWizard initialSign="leo" authenticated={false} />);
+    const { container } = render(<EventWizard initialSign="leo" authenticated={false} />);
 
     expect(screen.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" })).toBeTruthy();
     expect(screen.getByText("사자자리")).toBeTruthy();
     expect(screen.getByRole("textbox", { name: /^소원/ })).toBeTruthy();
+    expect(container.querySelector('.guidance-orbit [data-zodiac-image="leo"]')).toBeTruthy();
   });
 
   it("restores the wish and required consent without carrying an undefined marketing consent", async () => {

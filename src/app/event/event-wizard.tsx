@@ -204,7 +204,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
 
         {step === 2 && (
           <div className="wizard-panel guidance-panel" aria-labelledby="guidance-title">
-            <span className="guidance-orbit" aria-hidden="true">✦</span>
+            <span className="guidance-orbit" aria-hidden="true" style={{ "--sign-color": selectedSign?.accentColor ?? "var(--warm-gold)" } as CSSProperties}>{selectedSign && <ZodiacConstellation sign={selectedSign} />}</span>
             <p className="eyebrow">{selectedSign?.koreanName ?? "YOUR SIGN"}</p>
             <h2 id="guidance-title">별빛이 건네는 오늘의 안내</h2>
             <p className="fortune">“{selectedSign?.fortune ?? "당신의 별빛이 좋은 방향을 비춰 줄 거예요."}”</p>

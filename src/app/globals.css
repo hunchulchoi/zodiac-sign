@@ -135,6 +135,7 @@ h1 { margin: 12px 0; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1.12;
 
 .guidance-panel { min-height: 340px; padding: 44px 12px 20px; text-align: center; }
 .guidance-orbit { width: 86px; height: 86px; display: grid; place-items: center; margin: 0 auto 28px; border: 1px solid rgb(213 174 88 / 54%); border-radius: 50%; color: var(--warm-gold); font-size: 2rem; box-shadow: 0 0 36px rgb(213 174 88 / 18%); animation: orbit-glow 2.6s ease-in-out infinite alternate; }
+.guidance-orbit .zodiac-image { width: 58px; height: 58px; filter: drop-shadow(0 0 10px var(--sign-color)); }
 .fortune { margin: 22px 0 28px; color: var(--ivory); font-size: 1.18rem; line-height: 1.7; }
 .combined-participation { display: grid; gap: 28px; margin-top: 32px; padding-top: 28px; border-top: 1px solid rgb(255 255 255 / 12%); text-align: left; animation: wizard-enter var(--motion-duration-base) var(--motion-ease-out); }
 
