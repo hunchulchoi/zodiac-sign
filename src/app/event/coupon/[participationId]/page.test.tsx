@@ -59,7 +59,8 @@ describe("coupon page", () => {
     const { default: CouponPage } = await import("./page");
     render(await CouponPage({ params: Promise.resolve({ participationId: "participation-1" }) }));
 
-    expect(screen.getByText("현장 쿠폰 사용 완료")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "현장 쿠폰 사용 완료" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "사용 완료된 쿠폰 QR 코드" })).toBeTruthy();
     expect(screen.getByTestId("coupon-visual").classList.contains("is-redeemed")).toBe(true);
   });
 });

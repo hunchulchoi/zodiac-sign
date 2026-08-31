@@ -36,13 +36,15 @@ afterAll(async () => {
 
 describe("coupon service", () => {
   it("issues once for the owner and rejects another identity", async () => {
-    const { issueCoupon } = await import("./service");
+    const { getOwnedCouponStatus, issueCoupon } = await import("./service");
     const first = await issueCoupon(participationId, ownerIdentity);
     const restored = await issueCoupon(participationId, ownerIdentity);
 
     expect(first.created).toBe(true);
     expect(restored.created).toBe(false);
     expect(restored.coupon.id).toBe(first.coupon.id);
+    expect(await getOwnedCouponStatus(participationId, ownerIdentity)).toBe("ISSUED");
+    await expect(getOwnedCouponStatus(participationId, "another-identity")).rejects.toMatchObject({ code: "NOT_FOUND" });
     await expect(issueCoupon(participationId, "another-identity")).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 

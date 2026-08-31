@@ -21,7 +21,7 @@ describe("ResultCardActions", () => {
     render(<ResultCardActions participationId="participation-1" imageUrl="/api/participations/participation-1/card/image" failed={false} couponRedeemed />);
 
     expect(screen.queryByRole("link", { name: /현장 쿠폰 받기/ })).toBeNull();
-    expect(screen.getByRole("button", { name: "현장 쿠폰 사용 완료" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("status").textContent).toContain("현장 쿠폰 사용 완료");
   });
 
   it("offers a Korean retry action when card generation failed", async () => {
