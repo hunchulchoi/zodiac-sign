@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import bcrypt from "bcryptjs";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db/client";
-import { coupons, events, participations, redemptions, stores, users } from "@/db/schema";
+import { coupons, eventPageViews, events, participations, redemptions, stores, users } from "@/db/schema";
 
 const eventId = randomUUID();
 const userIds = [randomUUID(), randomUUID(), randomUUID()];
@@ -19,7 +19,13 @@ beforeAll(async () => {
     { id: participationIds[1], eventId, userId: userIds[1], sign: "aries", wish: "둘 소원", createdAt: new Date("2026-11-12T00:40:00Z") },
     { id: participationIds[2], eventId, userId: userIds[2], sign: "taurus", wish: "셋 소원", createdAt: new Date("2026-11-12T15:05:00Z") },
   ]);
-  await db.insert(coupons).values(couponIds.map((id, index) => ({ id, participationId: participationIds[index], code: `STAR-RPT${index}ABCD`, status: index === 0 ? "REDEEMED" as const : "ISSUED" as const, redeemedAt: index === 0 ? new Date("2026-11-12T01:00:00Z") : null })));
+  await db.insert(eventPageViews).values([
+    { eventId, sign: "aries", viewedAt: new Date("2026-11-12T00:05:00Z") },
+    { eventId, sign: "aries", viewedAt: new Date("2026-11-12T00:06:00Z") },
+    { eventId, sign: "taurus", viewedAt: new Date("2026-11-12T15:00:00Z") },
+  ]);
+  const issuedAt = ["2026-11-12T00:20:00Z", "2026-11-12T01:10:00Z", "2026-11-12T15:10:00Z"];
+  await db.insert(coupons).values(couponIds.map((id, index) => ({ id, participationId: participationIds[index], code: `STAR-RPT${index}ABCD`, status: index === 0 ? "REDEEMED" as const : "ISSUED" as const, issuedAt: new Date(issuedAt[index]), redeemedAt: index === 0 ? new Date("2026-11-12T01:00:00Z") : null })));
   const pinHash = await bcrypt.hash("2468", 4);
   await db.insert(stores).values([
     { id: storeIds[0], slug: `report-a-${eventId}`, name: "별빛 카페", pinHash },
@@ -46,8 +52,9 @@ describe("dashboard reporting", () => {
     expect(stats.zodiac.find((row) => row.sign === "aries")?.count).toBe(2);
     expect(stats.zodiac.find((row) => row.sign === "gemini")?.count).toBe(0);
     expect(stats.hourly).toHaveLength(24);
-    expect(stats.hourly.find((row) => row.hour === 9)?.count).toBe(2);
-    expect(stats.hourly.find((row) => row.hour === 0)?.count).toBe(1);
+    expect(stats.hourly.find((row) => row.hour === 9)).toEqual({ hour: 9, visits: 2, participations: 2, couponsIssued: 1, couponsRedeemed: 0 });
+    expect(stats.hourly.find((row) => row.hour === 10)).toEqual({ hour: 10, visits: 0, participations: 0, couponsIssued: 1, couponsRedeemed: 1 });
+    expect(stats.hourly.find((row) => row.hour === 0)).toEqual({ hour: 0, visits: 1, participations: 1, couponsIssued: 1, couponsRedeemed: 0 });
     expect(stats.stores).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: storeIds[0], redeemed: 1 }),
       expect.objectContaining({ id: storeIds[1], redeemed: 0 }),
@@ -64,8 +71,9 @@ describe("dashboard reporting", () => {
     expect(stats.totals).toEqual({ participants: 2, issued: 2, redeemed: 1, remaining: 1 });
     expect(stats.zodiac.find((row) => row.sign === "aries")?.count).toBe(2);
     expect(stats.zodiac.find((row) => row.sign === "taurus")?.count).toBe(0);
-    expect(stats.hourly.find((row) => row.hour === 9)?.count).toBe(2);
-    expect(stats.hourly.find((row) => row.hour === 0)?.count).toBe(0);
+    expect(stats.hourly.find((row) => row.hour === 9)).toEqual({ hour: 9, visits: 2, participations: 2, couponsIssued: 1, couponsRedeemed: 0 });
+    expect(stats.hourly.find((row) => row.hour === 10)).toEqual({ hour: 10, visits: 0, participations: 0, couponsIssued: 1, couponsRedeemed: 1 });
+    expect(stats.hourly.find((row) => row.hour === 0)).toEqual({ hour: 0, visits: 0, participations: 0, couponsIssued: 0, couponsRedeemed: 0 });
     expect(stats.stores.find((row) => row.id === storeIds[0])?.redeemed).toBe(1);
   });
 });
