@@ -35,10 +35,12 @@ try {
   const screenshotCoverage = await page.locator(".screen-slide").evaluateAll((nodes) => nodes.map((slide) => {
     const slideNo = slide.getAttribute("data-slide");
     const selector = ["04", "05", "06", "07"].includes(slideNo)
-      ? ".capture-crop"
+      ? ".capture-frame"
       : slideNo === "08"
         ? ".browser"
-        : ".admin-shot";
+        : slideNo === "10"
+          ? ".admin-frame"
+          : ".admin-shot";
     const area = [...slide.querySelectorAll(selector)].reduce((sum, element) => {
       const rect = element.getBoundingClientRect();
       return sum + rect.width * rect.height;
