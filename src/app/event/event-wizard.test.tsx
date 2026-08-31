@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 describe("EventWizard zodiac selection", () => {
-  it("submits without login and stores only the participation id", async () => {
+  it("submits without login and stores browser recovery identifiers", async () => {
     const participationId = "11111111-1111-4111-8111-111111111111";
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ participationId }), { status: 201 })));
     render(<EventWizard initialSign="aries" />);
@@ -30,6 +30,10 @@ describe("EventWizard zodiac selection", () => {
     fireEvent.click(screen.getByRole("button", { name: /이벤트 참여하기/ }));
 
     await waitFor(() => expect(localStorage.getItem("zodiac-event-participation")).toBe(participationId));
+    const deviceId = localStorage.getItem("zodiac-event-device-id");
+    expect(deviceId).toMatch(/^[0-9a-f-]{36}$/i);
+    const request = (fetch as ReturnType<typeof vi.fn>).mock.calls[0][1] as RequestInit;
+    expect((request.headers as Record<string, string>)["X-Zodiac-Device-Id"]).toBe(deviceId);
     expect(pushMock).toHaveBeenCalledWith(`/event/result/${participationId}`);
   });
 
@@ -42,6 +46,20 @@ describe("EventWizard zodiac selection", () => {
     fireEvent.click(screen.getByLabelText(/필수.*이벤트 참여/));
 
     expect(button.hasAttribute("disabled")).toBe(false);
+  });
+
+  it("serializes the first participation across browser tabs", async () => {
+    const participationId = "11111111-1111-4111-8111-111111111111";
+    const requestLock = vi.fn(async (_name: string, action: () => Promise<Response>) => action());
+    vi.stubGlobal("navigator", { ...navigator, locks: { request: requestLock } });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ participationId }), { status: 201 })));
+    render(<EventWizard initialSign="aries" />);
+    fireEvent.change(screen.getByRole("textbox", { name: /^소원/ }), { target: { value: "건강한 하루" } });
+    fireEvent.click(screen.getByLabelText(/필수.*이벤트 참여/));
+    fireEvent.click(screen.getByRole("button", { name: /이벤트 참여하기/ }));
+
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith(`/event/result/${participationId}`));
+    expect(requestLock).toHaveBeenCalledWith("zodiac-event-participation", expect.any(Function));
   });
 
   it("navigates even when local storage is unavailable", async () => {

@@ -7,6 +7,7 @@ import { ZODIAC_SIGNS, type ZodiacSign } from "@/features/zodiac/catalog";
 
 const DRAFT_STORAGE_KEY = "zodiac-event-draft";
 const PARTICIPATION_STORAGE_KEY = "zodiac-event-participation";
+const DEVICE_STORAGE_KEY = "zodiac-event-device-id";
 const stars = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"];
 
 const constellationArt: Record<ZodiacSign["slug"], { path: string; stars: readonly [number, number][] }> = {
@@ -64,6 +65,23 @@ function draftFromStorage(initialSign?: ZodiacSign["slug"], initialSpot?: string
   } catch {
     return { sign: initialSign ?? "", spot: initialSpot ?? "", wish: "", requiredConsent: false };
   }
+}
+
+function browserDeviceId() {
+  const generated = globalThis.crypto.randomUUID();
+  try {
+    const stored = localStorage.getItem(DEVICE_STORAGE_KEY);
+    if (stored && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(stored)) return stored;
+    localStorage.setItem(DEVICE_STORAGE_KEY, generated);
+  } catch { /* The current attempt can still use an ephemeral id. */ }
+  return generated;
+}
+
+function withParticipationLock<T>(action: () => Promise<T>) {
+  if (typeof navigator !== "undefined" && navigator.locks) {
+    return navigator.locks.request("zodiac-event-participation", action);
+  }
+  return action();
 }
 
 export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }: EventWizardProps) {
@@ -136,11 +154,11 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
     setIsParticipationSubmitting(true);
     setError("");
     try {
-      const response = await fetch("/api/participations", {
+      const response = await withParticipationLock(() => fetch("/api/participations", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Zodiac-Device-Id": browserDeviceId() },
         body: JSON.stringify({ ...draft, optionalConsent: false }),
-      });
+      }));
       const data = await response.json() as { participationId?: string; message?: string };
       if (!response.ok || !data.participationId) throw new Error(data.message ?? "참여를 저장하지 못했습니다.");
       sessionStorage.removeItem(DRAFT_STORAGE_KEY);

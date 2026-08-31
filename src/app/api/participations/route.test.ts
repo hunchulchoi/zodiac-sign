@@ -25,7 +25,7 @@ const participationId = "11111111-1111-4111-8111-111111111111";
 function participationRequest(requiredConsent = true) {
   return new Request("http://localhost/api/participations", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-Zodiac-Device-Id": "11111111-1111-4111-8111-111111111111" },
     body: JSON.stringify({
       sign: "aries",
       wish: "건강한 하루",
@@ -76,5 +76,28 @@ describe("POST /api/participations", () => {
     expect(response.status).toBe(201);
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(createOrRestoreParticipationMock).toHaveBeenCalledWith(expect.any(Object), legacyIdentity);
+  });
+
+  it("maps concurrent first requests from one browser to the same identity", async () => {
+    cookieGetMock.mockReturnValue(undefined);
+    createOrRestoreParticipationMock.mockResolvedValue({ participation: { id: participationId }, created: true });
+
+    await POST(participationRequest());
+    await POST(participationRequest());
+
+    const firstIdentity = createOrRestoreParticipationMock.mock.calls[0][1];
+    const secondIdentity = createOrRestoreParticipationMock.mock.calls[1][1];
+    expect(firstIdentity).toEqual(secondIdentity);
+  });
+
+  it("rejects an anonymous request without a valid browser device id", async () => {
+    cookieGetMock.mockReturnValue(undefined);
+    const request = participationRequest();
+    request.headers.delete("X-Zodiac-Device-Id");
+
+    const response = await POST(request);
+
+    expect(response.status).toBe(400);
+    expect(createOrRestoreParticipationMock).not.toHaveBeenCalled();
   });
 });

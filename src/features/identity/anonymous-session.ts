@@ -6,10 +6,10 @@ import { identityKey } from "./hmac";
 export const ANONYMOUS_SESSION_COOKIE = "zodiac_anonymous";
 export const anonymousCookieOptions = { ...identityCookieOptions, maxAge: 60 * 60 * 24 * 60 };
 
-export function createAnonymousIdentity(): Identity {
+export function createAnonymousIdentity(source: string = randomUUID()): Identity {
   return {
     provider: "anonymous",
-    identityKey: identityKey("anonymous", randomUUID(), env().IDENTITY_HMAC_SECRET),
+    identityKey: identityKey("anonymous", source, env().IDENTITY_HMAC_SECRET),
   };
 }
 

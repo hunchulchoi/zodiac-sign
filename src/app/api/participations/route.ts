@@ -23,7 +23,11 @@ export async function POST(request: Request) {
       cookieStore.get(IDENTITY_SESSION_COOKIE)?.value,
       cookieStore.get(ANONYMOUS_SESSION_COOKIE)?.value,
     );
-    const identity = existingIdentity ?? createAnonymousIdentity();
+    const deviceId = request.headers.get("X-Zodiac-Device-Id");
+    if (!existingIdentity && (!deviceId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(deviceId))) {
+      return NextResponse.json({ message: "브라우저 식별 정보를 확인해 주세요." }, { status: 400 });
+    }
+    const identity = existingIdentity ?? createAnonymousIdentity(deviceId!);
     const result = await createOrRestoreParticipation(parsed.data, identity);
     const response = NextResponse.json({ participationId: result.participation.id, created: result.created }, { status: result.created ? 201 : 200 });
     if (!existingIdentity) {

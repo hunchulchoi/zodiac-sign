@@ -4,7 +4,7 @@
 
 **Goal:** Remove visitor login from the event funnel while preserving server-side ownership, one-participation restoration, and same-browser result recovery.
 
-**Architecture:** A signed anonymous identity cookie becomes the visitor ownership credential when no legacy Kakao/demo identity exists. The client stores only the returned participation ID in event-scoped `localStorage`; all result, card, and coupon access still verifies the signed identity against PostgreSQL.
+**Architecture:** A signed anonymous identity cookie becomes the visitor ownership credential when no legacy Kakao/demo identity exists. The client stores a random browser `deviceId` for first-request idempotency and the returned participation ID for recovery; all result, card, and coupon access still verifies the signed identity against PostgreSQL.
 
 **Tech Stack:** Next.js 15 App Router, React 19, TypeScript, jose JWT, PostgreSQL/Drizzle, Vitest, Testing Library, Playwright.
 
@@ -14,7 +14,7 @@
 
 - Duplicate prevention is scoped to the same browser identity, not a human being.
 - Clearing cookies/site storage or changing browser/device creates a new visitor.
-- Never trust `localStorage`; store only `participationId`, never wishes, coupon codes, or personal data.
+- Never trust `localStorage`; store only random `deviceId` and `participationId`, never wishes, coupon codes, or personal data.
 - Preserve existing Kakao/demo server code for future reactivation, but remove it from the default visitor UI.
 - Preserve PostgreSQL reporting, consent history, card generation, coupon issuance, and atomic coupon redemption.
 - A participation URL alone must not grant result, image, or coupon access.
@@ -218,7 +218,7 @@ git commit -m "feat: allow anonymous event participation"
 
 **Interfaces:**
 - Consumes: participation response `{ participationId: string }`.
-- Produces: local key `zodiac-event-participation`, containing only the participation UUID.
+- Produces: local keys `zodiac-event-device-id` and `zodiac-event-participation`, each containing a UUID.
 
 - [ ] **Step 1: Write failing component tests**
 
@@ -291,7 +291,7 @@ type EventWizardProps = {
 };
 ```
 
-Use `const PARTICIPATION_STORAGE_KEY = "zodiac-event-participation"`. On mount, clear it when `restoreInvalid`; otherwise validate the stored value with `/^[0-9a-f-]{36}$/i` before `router.replace`. On successful POST, wrap `localStorage.setItem` in `try/catch` and always navigate. Remove `demoPersonas`, `authenticateDemo`, `isAuthenticated`, the identity panel, Kakao/demo UI, and auth-dependent validation. Disable CTA with:
+Use `DEVICE_STORAGE_KEY = "zodiac-event-device-id"` and `PARTICIPATION_STORAGE_KEY = "zodiac-event-participation"`. Generate the device UUID once, send it as `X-Zodiac-Device-Id`, and derive the anonymous HMAC identity from it so concurrent first requests converge. Wrap the first-ID/read, POST, and cookie-response sequence in Web Locks under `zodiac-event-participation` to serialize simultaneous tabs, with a direct-call fallback for unsupported browsers. On mount, clear the participation key when `restoreInvalid`; otherwise validate it before `router.replace`. On successful POST, wrap storage writes in `try/catch` and always navigate. Remove `demoPersonas`, `authenticateDemo`, `isAuthenticated`, the identity panel, Kakao/demo UI, and auth-dependent validation. Disable CTA with:
 
 ```tsx
 disabled={isSubmitting || !draft.wish.trim() || !draft.requiredConsent}

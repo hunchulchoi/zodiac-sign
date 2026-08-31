@@ -20,4 +20,11 @@ describe("anonymous visitor session", () => {
 
     await expect(readVisitorIdentity(undefined, `${token}tampered`)).resolves.toBeUndefined();
   });
+
+  it("derives the same identity for concurrent requests from one browser", () => {
+    const deviceId = "11111111-1111-4111-8111-111111111111";
+
+    expect(createAnonymousIdentity(deviceId)).toEqual(createAnonymousIdentity(deviceId));
+    expect(createAnonymousIdentity(deviceId)).not.toEqual(createAnonymousIdentity("22222222-2222-4222-8222-222222222222"));
+  });
 });
