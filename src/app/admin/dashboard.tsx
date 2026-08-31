@@ -5,6 +5,12 @@ import type { DashboardStats } from "@/features/reporting/service";
 
 const number = new Intl.NumberFormat("ko-KR");
 type DateRange = { from: string; to: string };
+const hourSeries = [
+  { key: "visits", label: "접속", color: "#5368d8" },
+  { key: "participations", label: "참여", color: "#25a18e" },
+  { key: "couponsIssued", label: "쿠폰 발급", color: "#e4a11b" },
+  { key: "couponsRedeemed", label: "쿠폰 사용", color: "#d95f76" },
+] as const;
 
 export function Dashboard({ initialStats, initialRange = { from: "", to: "" } }: { initialStats: DashboardStats; initialRange?: DateRange }) {
   const [stats, setStats] = useState(initialStats);
@@ -77,7 +83,7 @@ export function Dashboard({ initialStats, initialRange = { from: "", to: "" } }:
     });
     return `conic-gradient(${segments.join(",")})`;
   }, [stats.zodiac, zodiacTotal]);
-  const maxHour = Math.max(0, ...stats.hourly.map((row) => row.count));
+  const maxHour = Math.max(0, ...stats.hourly.flatMap((row) => hourSeries.map((series) => row[series.key])));
   const rangeChanged = range.from !== appliedRange.from || range.to !== appliedRange.to;
   return (
     <>
@@ -99,7 +105,7 @@ export function Dashboard({ initialStats, initialRange = { from: "", to: "" } }:
       </section>
       <div className="admin-grid">
         <section className="admin-panel"><h2>별자리별 참여</h2>{zodiacTotal ? <div className="zodiac-pie-layout"><div className="zodiac-pie" role="img" aria-label={`별자리별 참여 파이 그래프: 총 ${zodiacTotal}건`} style={{ background: pieBackground }}><div><strong>{number.format(zodiacTotal)}</strong><span>총 참여</span></div></div><ul className="zodiac-legend">{stats.zodiac.map((row) => <li key={row.sign}><i style={{ background: row.color }} /><span>{row.name}</span><strong>{number.format(row.count)}건</strong><small>{(row.count / zodiacTotal * 100).toFixed(1)}%</small></li>)}</ul></div> : <p className="admin-empty">선택 기간에 참여 데이터가 없습니다.</p>}</section>
-        <section className="admin-panel"><h2>시간대별 참여 <small>서울 시간</small></h2>{maxHour ? <div className="hour-chart" role="img" aria-label={`시간대별 참여 막대그래프: 최대 ${maxHour}건`}>{stats.hourly.map((row) => <div className="hour-column" key={row.hour}><strong>{row.count || ""}</strong><div><i style={{ height: `${row.count / maxHour * 100}%` } as CSSProperties} /></div><span>{String(row.hour).padStart(2, "0")}</span></div>)}</div> : <p className="admin-empty">선택 기간에 참여 데이터가 없습니다.</p>}</section>
+        <section className="admin-panel"><h2>시간대별 전환 흐름 <small>서울 시간</small></h2>{maxHour ? <><ul className="hour-legend" aria-label="시간대별 지표 범례">{hourSeries.map((series) => <li key={series.key}><i style={{ background: series.color }} /><span>{series.label}</span></li>)}</ul><div className="hour-chart" role="img" aria-label={`시간대별 접속·참여·쿠폰 발급·쿠폰 사용 막대그래프: 최대 ${maxHour}건`}>{stats.hourly.map((row) => <div className="hour-column" role="group" aria-label={`${String(row.hour).padStart(2, "0")}시 접속 ${row.visits}건, 참여 ${row.participations}건, 쿠폰 발급 ${row.couponsIssued}건, 쿠폰 사용 ${row.couponsRedeemed}건`} key={row.hour}><div className="hour-bars" aria-hidden="true">{hourSeries.map((series) => <i key={series.key} style={{ height: `${row[series.key] / maxHour * 100}%`, background: series.color } as CSSProperties} />)}</div><span>{String(row.hour).padStart(2, "0")}</span></div>)}</div></> : <p className="admin-empty">선택 기간에 접속·참여·쿠폰 데이터가 없습니다.</p>}</section>
       </div>
       <section className="admin-panel"><h2>매장별 쿠폰 사용</h2><div className="admin-table-wrap"><table><thead><tr><th>매장</th><th>사용 완료</th></tr></thead><tbody>{stats.stores.map((store) => <tr key={store.id}><td>{store.name}</td><td>{number.format(store.redeemed)}건</td></tr>)}</tbody></table></div></section>
     </>
