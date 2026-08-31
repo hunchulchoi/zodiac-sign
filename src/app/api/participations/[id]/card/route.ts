@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { IDENTITY_SESSION_COOKIE, readIdentitySession } from "@/features/identity/demo-session";
+import { ANONYMOUS_SESSION_COOKIE } from "@/features/identity/anonymous-session";
+import { IDENTITY_SESSION_COOKIE } from "@/features/identity/demo-session";
+import { identityFromCookieValues } from "@/features/identity/request-identity";
 type CardRouteProps = { params: Promise<{ id: string }> };
 
 async function identityForCard() {
-  return readIdentitySession((await cookies()).get(IDENTITY_SESSION_COOKIE)?.value);
+  const cookieStore = await cookies();
+  return identityFromCookieValues(
+    cookieStore.get(IDENTITY_SESSION_COOKIE)?.value,
+    cookieStore.get(ANONYMOUS_SESSION_COOKIE)?.value,
+  );
 }
 
 export async function POST(_: Request, { params }: CardRouteProps) {

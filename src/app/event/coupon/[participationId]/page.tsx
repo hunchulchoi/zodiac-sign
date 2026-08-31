@@ -1,19 +1,25 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { notFound, redirect } from "next/navigation";
-import { IDENTITY_SESSION_COOKIE, readIdentitySession } from "@/features/identity/demo-session";
+import { redirect } from "next/navigation";
+import { ANONYMOUS_SESSION_COOKIE } from "@/features/identity/anonymous-session";
+import { IDENTITY_SESSION_COOKIE } from "@/features/identity/demo-session";
+import { identityFromCookieValues } from "@/features/identity/request-identity";
 import { issueCoupon } from "@/features/coupons/service";
 
 export const dynamic = "force-dynamic";
 
 export default async function CouponPage({ params }: { params: Promise<{ participationId: string }> }) {
   const { participationId } = await params;
-  const identity = await readIdentitySession((await cookies()).get(IDENTITY_SESSION_COOKIE)?.value);
-  if (!identity) redirect("/event");
+  const cookieStore = await cookies();
+  const identity = await identityFromCookieValues(
+    cookieStore.get(IDENTITY_SESSION_COOKIE)?.value,
+    cookieStore.get(ANONYMOUS_SESSION_COOKIE)?.value,
+  );
+  if (!identity) redirect("/event?restoreInvalid=1");
 
   let result: Awaited<ReturnType<typeof issueCoupon>>;
   try { result = await issueCoupon(participationId, identity.identityKey); }
-  catch { notFound(); }
+  catch { redirect("/event?restoreInvalid=1"); }
 
   return <main className="coupon-shell">
     <div className="coupon-stars" aria-hidden="true"><i /><i /><i /><i /><i /></div>

@@ -1,7 +1,9 @@
 import { ResultCardActions } from "./result-card-actions";
 import { cookies } from "next/headers";
-import { notFound, redirect } from "next/navigation";
-import { IDENTITY_SESSION_COOKIE, readIdentitySession } from "@/features/identity/demo-session";
+import { redirect } from "next/navigation";
+import { ANONYMOUS_SESSION_COOKIE } from "@/features/identity/anonymous-session";
+import { IDENTITY_SESSION_COOKIE } from "@/features/identity/demo-session";
+import { identityFromCookieValues } from "@/features/identity/request-identity";
 import type { ResultCard } from "@/features/cards/service";
 
 export const dynamic = "force-dynamic";
@@ -10,15 +12,17 @@ type ResultPageProps = { params: Promise<{ id: string }> };
 
 export default async function ResultPage({ params }: ResultPageProps) {
   const { id } = await params;
-  const identity = await readIdentitySession((await cookies()).get(IDENTITY_SESSION_COOKIE)?.value);
-  if (!identity) redirect("/event");
+  const cookieStore = await cookies();
+  const identity = await identityFromCookieValues(
+    cookieStore.get(IDENTITY_SESSION_COOKIE)?.value,
+    cookieStore.get(ANONYMOUS_SESSION_COOKIE)?.value,
+  );
+  if (!identity) redirect("/event?restoreInvalid=1");
   const { ensureResultCard } = await import("@/features/cards/service");
   let card: ResultCard;
   try {
     card = await ensureResultCard(id, identity.identityKey);
-  } catch {
-    notFound();
-  }
+  } catch { redirect("/event?restoreInvalid=1"); }
   const imageUrl = `/api/participations/${id}/card/image`;
 
   return (
