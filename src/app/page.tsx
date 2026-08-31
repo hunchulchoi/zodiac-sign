@@ -24,18 +24,6 @@ export default async function HomePage() {
         <p className="eyebrow">ZODIAC EVENT</p>
         <h1 id="landing-title">별이 알려주는 오늘의 행운</h1>
         <p className="intro">나의 별자리와 소원을 선택하고 특별한 이벤트 혜택을 만나보세요.</p>
-        <nav aria-label="데모 선택">
-          <ul className="demo-links">
-            {demos.map((demo) => (
-              <li key={demo.href}>
-                <a href={demo.href}>
-                  <strong>{demo.title}</strong>
-                  <span>{demo.description}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
         <section className="zodiac-qr-section" aria-labelledby="zodiac-qr-title">
           <p className="eyebrow">ON-SITE QR KIT</p>
           <h2 id="zodiac-qr-title">별자리 현장 QR 12종</h2>
@@ -54,6 +42,18 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+        <nav className="landing-demo-nav" aria-label="데모 선택">
+          <ul className="demo-links">
+            {demos.map((demo) => (
+              <li key={demo.href}>
+                <a href={demo.href}>
+                  <strong>{demo.title}</strong>
+                  <span>{demo.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </section>
     </main>
   );

@@ -22,4 +22,13 @@ describe("home zodiac QR kit", () => {
     expect(new Set(qrImages.map((image) => image.getAttribute("src"))).size).toBe(12);
     expect(downloads.every((link) => link.hasAttribute("download"))).toBe(true);
   });
+
+  it("places the zodiac QR kit above the demo navigation", async () => {
+    const { default: HomePage } = await import("./page");
+    render(await HomePage());
+    const qrHeading = screen.getByRole("heading", { name: "별자리 현장 QR 12종" });
+    const demoNavigation = screen.getByRole("navigation", { name: "데모 선택" });
+
+    expect(qrHeading.compareDocumentPosition(demoNavigation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });
