@@ -32,6 +32,24 @@ try {
   const unloaded = await page.locator("img").evaluateAll((images) => images.filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.getAttribute("src")));
   if (unloaded.length) throw new Error(`Unloaded images: ${unloaded.join(", ")}`);
 
+  const screenshotCoverage = await page.locator(".screen-slide").evaluateAll((nodes) => nodes.map((slide) => {
+    const slideNo = slide.getAttribute("data-slide");
+    const selector = ["04", "05", "06", "07"].includes(slideNo)
+      ? ".capture-crop"
+      : slideNo === "08"
+        ? ".browser"
+        : ".admin-shot";
+    const area = [...slide.querySelectorAll(selector)].reduce((sum, element) => {
+      const rect = element.getBoundingClientRect();
+      return sum + rect.width * rect.height;
+    }, 0);
+    return { slide: slideNo, ratio: area / (1600 * 900) };
+  }));
+  const insufficientCoverage = screenshotCoverage.filter(({ ratio }) => ratio < .6);
+  if (insufficientCoverage.length) {
+    throw new Error(`Screenshot area below 60%: ${insufficientCoverage.map(({ slide, ratio }) => `${slide}=${(ratio * 100).toFixed(1)}%`).join(", ")}`);
+  }
+
   const issues = await page.locator(".slide").evaluateAll((nodes) => nodes.flatMap((slide, slideIndex) => {
     const s = slide.getBoundingClientRect();
     const problems = [];
@@ -59,7 +77,7 @@ try {
     const info = await stat(output);
     if (width !== 1600 || height !== 900 || !info.size) throw new Error(`Invalid render ${path.basename(output)}: ${width}x${height}, ${info.size} bytes`);
   }
-  console.log(JSON.stringify({ status: "ok", slides: count, disclaimers: disclaimerCount, images: await page.locator("img").count(), dimensions: "1600x900", layoutIssues: 0 }, null, 2));
+  console.log(JSON.stringify({ status: "ok", slides: count, disclaimers: disclaimerCount, images: await page.locator("img").count(), dimensions: "1600x900", layoutIssues: 0, screenshotCoverage: screenshotCoverage.map(({ slide, ratio }) => ({ slide, percent: Number((ratio * 100).toFixed(1)) })) }, null, 2));
 } finally {
   await browser.close();
 }

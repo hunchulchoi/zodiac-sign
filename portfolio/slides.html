@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>별자리 현장 참여형 이벤트 MVP</title>
   <link rel="stylesheet" href="./slides.css">
+  <link rel="stylesheet" href="./slides-review.css">
 </head>
 <body>
   <main class="deck">
@@ -25,7 +26,7 @@
       <div class="role-grid">
         <article class="role-card gold"><span class="role-no">01</span><div class="role-icon">✦</div><h3>방문객</h3><p>별자리 선택 · 소원 응모<br>결과 카드 저장 · 쿠폰 발급</p></article>
         <article class="role-card mint"><span class="role-no">02</span><div class="role-icon">⌁</div><h3>매장 직원</h3><p>PIN 인증 · 쿠폰 확인<br>중복 차단 · 최근 처리 이력</p></article>
-        <article class="role-card blue"><span class="role-no">03</span><div class="role-icon">▥</div><h3>운영 관리자</h3><p>기간별 KPI · 참여 분석<br>매장 집계 · CSV 내보내기</p></article>
+        <article class="role-card blue"><span class="role-no">03</span><div class="role-icon">▥</div><h3>운영 관리자</h3><p>기간별 KPI · 참여 분석<br>매장 집계 · CSV 내보내기 <small>운영 확장 제안</small></p></article>
       </div>
       <div class="principle"><strong>현장 운영 원칙</strong><span>QR ONLY</span><span>NO APP</span><span>NO SIGN-UP</span><span>UNMANNED FLOW</span></div>
       <footer><span>02 / 12</span><p class="disclaimer">본 화면과 콘텐츠는 프로젝트 이해를 돕기 위해 임의로 구성한 예시이며, 실제 구축 시 요구사항과 디자인에 따라 모두 변경 가능합니다.</p></footer>
@@ -47,38 +48,38 @@
     </section>
 
     <section class="slide screen-slide" data-slide="04">
-      <div class="shot-stage mobile-stage"><div class="phone wide-phone"><img src="./captures/landing-mobile.png" alt="12종 별자리 QR 랜딩 화면"></div></div>
+      <div class="capture-pair"><div class="capture-crop crop-top"><img src="./captures/landing-mobile.png" alt="12종 별자리 QR 랜딩 상단 화면"></div><div class="capture-crop crop-bottom"><img src="./captures/landing-mobile.png" alt="12종 별자리 QR 랜딩 하단 화면"></div></div>
       <div class="screen-copy"><p class="eyebrow">01 · QR ENTRY</p><h2>12개의 별자리,<br>서로 다른 시작점</h2><p>QR의 별자리·스팟 정보를 읽어 이후 화면과 결과 콘텐츠를 자연스럽게 분기합니다.</p><ul><li>별자리 현장 QR 12종</li><li>QR 진입 애니메이션</li><li>추가 스팟 QR 확장 가능</li></ul><span class="chip">SCAN → ENTER</span></div>
       <footer><span>04 / 12</span><p class="disclaimer">본 화면과 콘텐츠는 프로젝트 이해를 돕기 위해 임의로 구성한 예시이며, 실제 구축 시 요구사항과 디자인에 따라 모두 변경 가능합니다.</p></footer>
     </section>
 
     <section class="slide screen-slide" data-slide="05">
-      <div class="shot-stage mobile-stage reverse"><div class="phone"><img src="./captures/wish-mobile.png" alt="소원 입력과 필수 동의 화면"></div></div>
+      <div class="capture-pair"><div class="capture-crop crop-top"><img src="./captures/wish-mobile.png" alt="별자리 안내와 소원 입력 상단 화면"></div><div class="capture-crop crop-bottom"><img src="./captures/wish-mobile.png" alt="소원 입력과 필수 동의 하단 화면"></div></div>
       <div class="screen-copy left-copy"><p class="eyebrow">02 · WISH & CONSENT</p><h2>읽고, 적고,<br>바로 참여합니다</h2><p>별자리 안내와 소원 입력을 한 화면에 모아 현장 이탈 지점을 줄였습니다.</p><ul><li>한글 소원 40자 카운터</li><li>필수 동의 분리·검증</li><li>입력 예시와 무인 안내</li></ul><span class="chip">ONE CLEAR ACTION</span></div>
       <footer><span>05 / 12</span><p class="disclaimer">본 화면과 콘텐츠는 프로젝트 이해를 돕기 위해 임의로 구성한 예시이며, 실제 구축 시 요구사항과 디자인에 따라 모두 변경 가능합니다.</p></footer>
     </section>
 
     <section class="slide screen-slide" data-slide="06">
-      <div class="shot-stage mobile-stage"><div class="phone"><img src="./captures/result-mobile.png" alt="별자리 결과 카드 화면"></div></div>
+      <div class="capture-pair"><div class="capture-crop crop-top"><img src="./captures/result-mobile.png" alt="별자리 결과 카드 상단 화면"></div><div class="capture-crop crop-bottom"><img src="./captures/result-mobile.png" alt="별자리 결과 카드 하단 화면"></div></div>
       <div class="screen-copy"><p class="eyebrow">03 · RESULT CARD</p><h2>나의 소원이<br>한 장의 카드로</h2><p>별자리 콘텐츠와 입력한 소원을 서버에서 이미지로 합성해 저장 가능한 결과물을 만듭니다.</p><ul><li>한글 줄바꿈·초과 처리</li><li>별자리 그림과 이름</li><li>소원 · 발급 날짜·시간</li><li>저장·공유 행동 안내</li></ul><span class="chip">SERVER-SIDE IMAGE</span></div>
       <footer><span>06 / 12</span><p class="disclaimer">본 화면과 콘텐츠는 프로젝트 이해를 돕기 위해 임의로 구성한 예시이며, 실제 구축 시 요구사항과 디자인에 따라 모두 변경 가능합니다.</p></footer>
     </section>
 
     <section class="slide screen-slide" data-slide="07">
-      <div class="shot-stage mobile-stage reverse"><div class="phone"><img src="./captures/coupon-mobile.png" alt="QR과 쿠폰 코드 발급 화면"></div></div>
+      <div class="capture-pair"><div class="capture-crop crop-top"><img src="./captures/coupon-mobile.png" alt="QR 쿠폰 상단 화면"></div><div class="capture-crop crop-bottom"><img src="./captures/coupon-mobile.png" alt="쿠폰 코드와 상태 하단 화면"></div></div>
       <div class="screen-copy left-copy"><p class="eyebrow">04 · COUPON</p><h2>QR과 코드,<br>두 가지 확인 방식</h2><p>카메라 인식이 어려운 순간에도 직원이 코드를 직접 입력할 수 있습니다.</p><ul><li>예측하기 어려운 고유 코드</li><li>QR + 수기 입력 병행</li><li>1인 1회 발급·사용</li><li>브라우저 재방문 시 복원</li></ul><span class="chip">ONE PERSON · ONE USE</span></div>
       <footer><span>07 / 12</span><p class="disclaimer">본 화면과 콘텐츠는 프로젝트 이해를 돕기 위해 임의로 구성한 예시이며, 실제 구축 시 요구사항과 디자인에 따라 모두 변경 가능합니다.</p></footer>
     </section>
 
     <section class="slide screen-slide light-slide" data-slide="08">
       <div class="store-shots"><div class="browser login-shot"><img src="./captures/store-login.png" alt="매장 직원 PIN 로그인 화면"></div><div class="browser console-shot"><img src="./captures/store-console.png" alt="매장 쿠폰 사용 처리 화면"></div></div>
-      <div class="screen-copy store-copy"><p class="eyebrow">05 · STORE WORKFLOW</p><h2>교대 직원도 빠르게,<br>중복 사용은 확실하게</h2><ul><li>매장별 링크 + 직원 PIN</li><li><code>STAR-XXXX-XXXX</code> 입력 도움</li><li>DB 검증으로 중복 사용 차단</li><li>최근 20건 처리 이력</li></ul><div class="demo-access"><b>PUBLIC DEMO</b><span>zodiac.devfor.link/store/seoul-garden</span><strong>PIN 261112</strong></div></div>
+      <div class="screen-copy store-copy"><p class="eyebrow">05 · STORE WORKFLOW</p><h2>교대 직원도 빠르게,<br>중복 사용은 확실하게</h2><ul><li>매장별 링크 + 직원 PIN</li><li><code>STAR-XXXX-XXXX</code> 입력 도움</li><li>DB 검증으로 중복 사용 차단</li><li>최근 20건 처리 이력</li></ul><div class="demo-access"><b>PUBLIC DEMO</b><span>https://zodiac.devfor.link/store/seoul-garden</span><strong>PIN 261112</strong></div></div>
       <footer><span>08 / 12</span><p class="disclaimer">본 화면과 콘텐츠는 프로젝트 이해를 돕기 위해 임의로 구성한 예시이며, 실제 구축 시 요구사항과 디자인에 따라 모두 변경 가능합니다.</p></footer>
     </section>
 
     <section class="slide screen-slide light-slide" data-slide="09">
       <div class="admin-shot"><img src="./captures/admin-dashboard.png" alt="기간 필터와 KPI 관리자 화면"></div>
-      <div class="screen-copy admin-copy"><p class="eyebrow">06 · ADMIN KPI</p><h2>행사 성과를<br>기간별 숫자로</h2><ul><li>시작일·종료일 직접 지정</li><li>참여 · 발급 · 사용 · 잔여</li><li>운영 중 새로고침 조회</li></ul><div class="demo-access dark"><b>PUBLIC DEMO</b><span>zodiac.devfor.link/admin</span><strong>admin@zodiac-event.local</strong><strong>StarDemo2026!</strong></div></div>
+      <div class="screen-copy admin-copy"><p class="eyebrow">06 · ADMIN KPI</p><h2>행사 성과를<br>기간별 숫자로</h2><ul><li>시작일·종료일 직접 지정</li><li>참여 · 발급 · 사용 · 잔여</li><li>운영 중 새로고침 조회</li></ul><div class="demo-access dark"><b>PUBLIC DEMO</b><span>https://zodiac.devfor.link/admin</span><strong>admin@zodiac-event.local</strong><strong>StarDemo2026!</strong></div></div>
       <footer><span>09 / 12</span><p class="disclaimer">본 화면과 콘텐츠는 프로젝트 이해를 돕기 위해 임의로 구성한 예시이며, 실제 구축 시 요구사항과 디자인에 따라 모두 변경 가능합니다.</p></footer>
     </section>
 
