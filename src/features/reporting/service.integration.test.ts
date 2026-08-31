@@ -53,4 +53,19 @@ describe("dashboard reporting", () => {
       expect.objectContaining({ id: storeIds[1], redeemed: 0 }),
     ]));
   });
+
+  it("limits every dashboard aggregate to the selected Seoul date range", async () => {
+    const { getDashboardStats } = await import("./service");
+    const stats = await getDashboardStats(eventId, {
+      from: new Date("2026-11-11T15:00:00.000Z"),
+      toExclusive: new Date("2026-11-12T15:00:00.000Z"),
+    });
+
+    expect(stats.totals).toEqual({ participants: 2, issued: 2, redeemed: 1, remaining: 1 });
+    expect(stats.zodiac.find((row) => row.sign === "aries")?.count).toBe(2);
+    expect(stats.zodiac.find((row) => row.sign === "taurus")?.count).toBe(0);
+    expect(stats.hourly.find((row) => row.hour === 9)?.count).toBe(2);
+    expect(stats.hourly.find((row) => row.hour === 0)?.count).toBe(0);
+    expect(stats.stores.find((row) => row.id === storeIds[0])?.redeemed).toBe(1);
+  });
 });

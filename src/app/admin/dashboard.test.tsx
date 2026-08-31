@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DashboardStats } from "@/features/reporting/service";
@@ -17,6 +17,40 @@ afterEach(() => {
 });
 
 describe("admin dashboard polling", () => {
+  it("renders zodiac and hourly participation as accessible charts", () => {
+    const chartStats: DashboardStats = {
+      ...initial,
+      totals: { participants: 3, issued: 3, redeemed: 1, remaining: 2 },
+      zodiac: [
+        { sign: "aries", name: "양자리", color: "#f97316", count: 2 },
+        { sign: "taurus", name: "황소자리", color: "#84cc16", count: 1 },
+      ],
+      hourly: Array.from({ length: 24 }, (_, hour) => ({ hour, count: hour === 9 ? 3 : 0 })),
+    };
+
+    render(<Dashboard initialStats={chartStats} initialRange={{ from: "2026-11-12", to: "2026-12-31" }} />);
+
+    expect(screen.getByRole("img", { name: "별자리별 참여 파이 그래프: 총 3건" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "시간대별 참여 막대그래프: 최대 3건" })).toBeTruthy();
+    expect(screen.getByText("66.7%")).toBeTruthy();
+    expect(screen.getByText("적용 기간: 2026-11-12 00:00 ~ 2026-12-31 23:59 (KST, 종료일 포함)")).toBeTruthy();
+  });
+
+  it("reloads every aggregate for the submitted date range", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(initial), { status: 200 })));
+    render(<Dashboard initialStats={initial} initialRange={{ from: "2026-11-12", to: "2026-12-31" }} />);
+
+    fireEvent.change(screen.getByLabelText("시작일"), { target: { value: "2026-11-20" } });
+    fireEvent.change(screen.getByLabelText("종료일"), { target: { value: "2026-11-27" } });
+    expect(screen.getByText("기간이 변경되었습니다. 조회를 눌러 적용해 주세요.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "조회" }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith(
+      "/api/admin/stats?from=2026-11-20&to=2026-11-27",
+      expect.objectContaining({ cache: "no-store" }),
+    ));
+  });
+
   it("aborts an overlapping request and ignores its stale response", async () => {
     vi.useFakeTimers();
     const pending: Array<{ signal: AbortSignal; resolve: (response: Response) => void }> = [];

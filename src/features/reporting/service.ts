@@ -1,8 +1,8 @@
-import { getEventReport } from "./repository";
+import { getEventReport, type ReportRange } from "./repository";
 import { ZODIAC_SIGNS } from "@/features/zodiac/catalog";
 
-export async function getDashboardStats(eventId: string) {
-  const report = await getEventReport(eventId);
+export async function getDashboardStats(eventId: string, range?: ReportRange) {
+  const report = await getEventReport(eventId, range);
   const signCounts = new Map(report.bySign.map((row) => [row.sign, row.count]));
   const hourCounts = new Map(report.byHour.map((row) => [Number(row.hour), row.count]));
 
