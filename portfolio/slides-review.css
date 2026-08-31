@@ -36,4 +36,8 @@
 .admin-showcase { position:absolute; left:28px; right:28px; top:154px; height:678px; display:grid; grid-template-columns:minmax(0,1fr) 420px; gap:16px; }
 .admin-frame { border-color:#fff; background:#eef1f6; box-shadow:0 15px 38px rgba(24,33,64,.16); }
 .admin-complete img { width:100%; height:100%; object-fit:contain; }
-.admin-focus img { width:100%; height:100%; object-fit:cover; object-position:66% center; }
+.admin-focus { display:grid; grid-template-rows:58% 42%; gap:8px; padding:42px 8px 8px; }
+.admin-focus>div { position:relative; overflow:hidden; border:1px solid #dfe3ec; border-radius:12px; background:#fff; }
+.admin-focus img { position:absolute; width:720px; height:auto; max-width:none; }
+.focus-chart img { left:-290px; top:-145px; }
+.focus-store img { left:-20px; top:-350px; }
