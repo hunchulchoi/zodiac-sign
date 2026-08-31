@@ -31,4 +31,24 @@ describe("home zodiac QR kit", () => {
 
     expect(qrHeading.compareDocumentPosition(demoNavigation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it("announces that the landing page is a non-production demo before the event title", async () => {
+    const { default: HomePage } = await import("./page");
+    render(await HomePage());
+    const notice = screen.getByRole("complementary", { name: "데모 안내" });
+    const title = screen.getByRole("heading", { name: "별이 알려주는 오늘의 행운" });
+
+    expect(notice.textContent).toContain("테스트용 데모 페이지입니다");
+    expect(notice.textContent).toContain("실제 행사·쿠폰으로 사용할 수 없습니다");
+    expect(notice.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("groups the twelve zodiac QR codes into three rows of four", async () => {
+    const { default: HomePage } = await import("./page");
+    render(await HomePage());
+    const rows = screen.getAllByRole("list", { name: /별자리 QR [123]행/ });
+
+    expect(rows).toHaveLength(3);
+    expect(rows.map((row) => row.querySelectorAll("article").length)).toEqual([4, 4, 4]);
+  });
 });
