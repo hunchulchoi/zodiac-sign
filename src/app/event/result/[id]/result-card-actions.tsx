@@ -6,7 +6,7 @@ import { copyTextWithFallback, downloadBlob } from "./client-actions";
 
 const caption = "나의 별자리 소원 카드가 도착했어요 ✦\n#별자리소원이벤트 #오늘의별빛 #나만의행운카드";
 
-export function ResultCardActions({ participationId, imageUrl, failed }: { participationId: string; imageUrl?: string | null; failed: boolean }) {
+export function ResultCardActions({ participationId, imageUrl, failed, couponRedeemed }: { participationId: string; imageUrl?: string | null; failed: boolean; couponRedeemed: boolean }) {
   const [notice, setNotice] = useState("");
   const [retrying, setRetrying] = useState(false);
 
@@ -55,7 +55,9 @@ export function ResultCardActions({ participationId, imageUrl, failed }: { parti
   return <section className="result-actions" aria-label="카드 저장 및 다음 단계">
     <button className="result-save" type="button" onClick={saveOrShare}>카드 저장하기 <span aria-hidden="true">↓</span></button>
     <p className="save-guide"><span aria-hidden="true">☝</span> 저장이 안 되면 이미지를 길게 눌러 주세요.</p>
-    <Link className="coupon-cta" href={`/event/coupon/${participationId}`}>현장 쿠폰 받기</Link>
+    {couponRedeemed
+      ? <button className="coupon-cta is-complete" type="button" disabled>현장 쿠폰 사용 완료</button>
+      : <Link className="coupon-cta" href={`/event/coupon/${participationId}`}>현장 쿠폰 받기</Link>}
     <button className="hashtag-action" type="button" onClick={copyCaption}># 해시태그 복사하기</button>
     {notice && <p className="copy-toast" role="status">{notice}</p>}
   </section>;

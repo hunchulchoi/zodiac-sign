@@ -46,4 +46,20 @@ describe("coupon page", () => {
     expect(screen.getByText("★").classList.contains("coupon-qr-star")).toBe(true);
     expect(screen.getByTestId("coupon-code").textContent).toBe("STAR-ABCD-EFGH");
   });
+
+  it("dims a redeemed coupon so it cannot be mistaken for an available benefit", async () => {
+    issueCoupon.mockResolvedValueOnce({
+      created: false,
+      coupon: {
+        code: "STAR-ABCDEFGH",
+        status: "REDEEMED",
+        issuedAt: new Date("2026-11-12T06:24:00.000Z"),
+      },
+    });
+    const { default: CouponPage } = await import("./page");
+    render(await CouponPage({ params: Promise.resolve({ participationId: "participation-1" }) }));
+
+    expect(screen.getByText("현장 쿠폰 사용 완료")).toBeTruthy();
+    expect(screen.getByTestId("coupon-visual").classList.contains("is-redeemed")).toBe(true);
+  });
 });

@@ -23,6 +23,8 @@ export default async function ResultPage({ params }: ResultPageProps) {
   try {
     card = await ensureResultCard(id, identity.identityKey);
   } catch { redirect("/event?restoreInvalid=1"); }
+  const { getOwnedCouponStatus } = await import("@/features/coupons/service");
+  const couponStatus = await getOwnedCouponStatus(id, identity.identityKey).catch(() => null);
   const imageUrl = `/api/participations/${id}/card/image`;
 
   return (
@@ -40,7 +42,7 @@ export default async function ResultPage({ params }: ResultPageProps) {
             <span aria-hidden="true" />
           </div>
         ) : <div className="card-loading" role="status"><span aria-hidden="true">✦</span>별빛 카드를 준비하고 있어요</div>}
-        <ResultCardActions participationId={id} imageUrl={imageUrl} failed={card.status === "FAILED"} />
+        <ResultCardActions participationId={id} imageUrl={imageUrl} failed={card.status === "FAILED"} couponRedeemed={couponStatus === "REDEEMED"} />
         <aside className="instagram-guide"><strong>인스타그램에 별빛을 남겨 보세요</strong><p>카드를 저장한 뒤 해시태그를 복사해 게시물이나 스토리에 붙여 넣어 주세요.</p></aside>
       </section>
     </main>

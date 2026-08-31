@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { coupons, participations, users } from "@/db/schema";
 import { generateCouponCode, normalizeCouponCode } from "./code";
-import { createOrRestoreCoupon, findRecentStoreRedemptions, redeemIssuedCouponWithDetails } from "./repository";
+import { createOrRestoreCoupon, findCouponByParticipation, findRecentStoreRedemptions, redeemIssuedCouponWithDetails } from "./repository";
 
 export class CouponServiceError extends Error {
   constructor(public code: "NOT_FOUND" | "INVALID_CODE", message: string) { super(message); }
@@ -29,6 +29,11 @@ export async function issueCoupon(participationId: string, identityKey: string) 
     }
   }
   throw new Error("Coupon issuance failed.");
+}
+
+export async function getOwnedCouponStatus(participationId: string, identityKey: string) {
+  if (!(await ownsParticipation(participationId, identityKey))) throw new CouponServiceError("NOT_FOUND", "Participation not found.");
+  return (await findCouponByParticipation(participationId))?.status ?? null;
 }
 
 export async function redeemCoupon(storeId: string, rawCode: string) {
