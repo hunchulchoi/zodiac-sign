@@ -4,20 +4,82 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EventWizard } from "./event-wizard";
 
-const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: pushMock }) }));
+const { pushMock, replaceMock } = vi.hoisted(() => ({ pushMock: vi.fn(), replaceMock: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: pushMock, replace: replaceMock }) }));
 
 afterEach(() => {
   cleanup();
   sessionStorage.clear();
+  localStorage.clear();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   pushMock.mockReset();
+  replaceMock.mockReset();
 });
 
 describe("EventWizard zodiac selection", () => {
+  it("submits without login and stores only the participation id", async () => {
+    const participationId = "11111111-1111-4111-8111-111111111111";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ participationId }), { status: 201 })));
+    render(<EventWizard initialSign="aries" />);
+
+    expect(screen.queryByRole("heading", { name: "내 혜택을 보관할게요" })).toBeNull();
+    fireEvent.change(screen.getByRole("textbox", { name: /^소원/ }), { target: { value: "건강한 하루" } });
+    fireEvent.click(screen.getByLabelText(/필수.*이벤트 참여/));
+    fireEvent.click(screen.getByRole("button", { name: /이벤트 참여하기/ }));
+
+    await waitFor(() => expect(localStorage.getItem("zodiac-event-participation")).toBe(participationId));
+    expect(pushMock).toHaveBeenCalledWith(`/event/result/${participationId}`);
+  });
+
+  it("enables participation when the wish and required consent are ready", () => {
+    render(<EventWizard initialSign="aries" />);
+    const button = screen.getByRole("button", { name: /이벤트 참여하기/ });
+
+    expect(button.hasAttribute("disabled")).toBe(true);
+    fireEvent.change(screen.getByRole("textbox", { name: /^소원/ }), { target: { value: "건강" } });
+    fireEvent.click(screen.getByLabelText(/필수.*이벤트 참여/));
+
+    expect(button.hasAttribute("disabled")).toBe(false);
+  });
+
+  it("navigates even when local storage is unavailable", async () => {
+    const participationId = "11111111-1111-4111-8111-111111111111";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ participationId }), { status: 201 })));
+    const originalSetItem = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key, value) {
+      if (this === localStorage) throw new Error("blocked");
+      return originalSetItem.call(this, key, value);
+    });
+    render(<EventWizard initialSign="aries" />);
+    fireEvent.change(screen.getByRole("textbox", { name: /^소원/ }), { target: { value: "건강한 하루" } });
+    fireEvent.click(screen.getByLabelText(/필수.*이벤트 참여/));
+    fireEvent.click(screen.getByRole("button", { name: /이벤트 참여하기/ }));
+
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith(`/event/result/${participationId}`));
+  });
+
+  it("restores a valid locally stored participation", () => {
+    const participationId = "11111111-1111-4111-8111-111111111111";
+    localStorage.setItem("zodiac-event-participation", participationId);
+
+    render(<EventWizard />);
+
+    expect(replaceMock).toHaveBeenCalledWith(`/event/result/${participationId}`);
+  });
+
+  it("clears a rejected local restoration without redirecting again", () => {
+    localStorage.setItem("zodiac-event-participation", "11111111-1111-4111-8111-111111111111");
+
+    render(<EventWizard restoreInvalid />);
+
+    expect(localStorage.getItem("zodiac-event-participation")).toBeNull();
+    expect(replaceMock).not.toHaveBeenCalled();
+  });
+
   it("shows a distinct constellation image for every zodiac choice", () => {
-    const { container } = render(<EventWizard authenticated={false} />);
+    const { container } = render(<EventWizard />);
     const images = [...container.querySelectorAll<SVGElement>("[data-zodiac-image]")];
 
     expect(images).toHaveLength(12);
@@ -28,7 +90,7 @@ describe("EventWizard zodiac selection", () => {
 
   it("confirms the selected sign before opening the participation form", async () => {
     vi.useFakeTimers();
-    render(<EventWizard authenticated={false} />);
+    render(<EventWizard />);
 
     expect(screen.queryByRole("button", { name: /다음/ })).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: /양자리/ }));
@@ -42,13 +104,13 @@ describe("EventWizard zodiac selection", () => {
     expect(screen.getByText("소원 카드를 만들고 매장에서 사용할 수 있는 쿠폰을 받아보세요.")).toBeTruthy();
     expect(screen.getByRole("textbox", { name: /^소원/ })).toBeTruthy();
     expect(screen.getByLabelText(/필수.*이벤트 참여/)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "내 혜택을 보관할게요" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "내 혜택을 보관할게요" })).toBeNull();
     expect(screen.getByRole("button", { name: /이벤트 참여하기/ }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByLabelText("진행 단계 2/2")).toBeTruthy();
   });
 
   it("shows guidance immediately for a sign-specific QR entry", () => {
-    const { container } = render(<EventWizard initialSign="leo" authenticated={false} />);
+    const { container } = render(<EventWizard initialSign="leo" />);
 
     expect(screen.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" })).toBeTruthy();
     expect(screen.getByText("사자자리")).toBeTruthy();
@@ -67,7 +129,7 @@ describe("EventWizard zodiac selection", () => {
       optionalConsent: true,
     }));
 
-    render(<EventWizard initialSign="leo" authenticated />);
+    render(<EventWizard initialSign="leo" />);
 
     expect((screen.getByRole("textbox", { name: /^소원/ }) as HTMLTextAreaElement).value).toBe("우리 가족 모두 건강하기");
     expect((screen.getByLabelText(/필수.*이벤트 참여/) as HTMLInputElement).checked).toBe(true);
@@ -79,7 +141,7 @@ describe("EventWizard zodiac selection", () => {
   });
 
   it("warns as the wish approaches and reaches the 40 character limit", () => {
-    render(<EventWizard initialSign="aries" authenticated />);
+    render(<EventWizard initialSign="aries" />);
     const wish = screen.getByRole("textbox", { name: /^소원/ });
 
     fireEvent.change(wish, { target: { value: "가".repeat(35) } });
@@ -91,7 +153,7 @@ describe("EventWizard zodiac selection", () => {
   it("shows progress and a delayed-network message while submitting", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => undefined)));
-    render(<EventWizard initialSign="aries" authenticated />);
+    render(<EventWizard initialSign="aries" />);
     fireEvent.change(screen.getByRole("textbox", { name: /^소원/ }), { target: { value: "올해도 행복하기" } });
     fireEvent.click(screen.getByLabelText(/필수.*이벤트 참여/));
 
@@ -103,7 +165,7 @@ describe("EventWizard zodiac selection", () => {
 
   it("keeps the progress overlay visible while the result page is navigating", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ participationId: "participation-1" }), { status: 200 })));
-    render(<EventWizard initialSign="aries" authenticated />);
+    render(<EventWizard initialSign="aries" />);
     fireEvent.change(screen.getByRole("textbox", { name: /^소원/ }), { target: { value: "올해도 행복하기" } });
     fireEvent.click(screen.getByLabelText(/필수.*이벤트 참여/));
 

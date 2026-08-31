@@ -150,10 +150,6 @@ h1 { margin: 12px 0; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1.12;
 .consent-boxes label { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid rgb(255 255 255 / 10%); border-radius: 13px; background: rgb(255 255 255 / 4%); cursor: pointer; }
 .consent-boxes input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--warm-gold); }.consent-boxes span { display: grid; gap: 3px; }.consent-boxes strong { font-size: .83rem; }.consent-boxes small { color: #cfced5; font-size: .74rem; line-height: 1.35; }
 
-.identity-panel { padding-top: 15px; }.kakao-button { display: flex; justify-content: center; align-items: center; min-height: 52px; margin-top: 23px; border-radius: 14px; color: #241c00; background: #fee500; font-weight: 800; text-decoration: none; }.kakao-button::before { content: "●"; margin-right: 8px; font-size: .7rem; }
-.demo-auth { margin-top: 16px; padding: 15px; border: 1px dashed rgb(213 174 88 / 45%); border-radius: 16px; background: rgb(213 174 88 / 7%); }.demo-auth strong { color: var(--warm-gold); font-size: .9rem; }.demo-auth p { margin: 6px 0 12px; color: #d8d4ce; font-size: .8rem; line-height: 1.45; }.demo-auth > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }.demo-auth button { min-height: 38px; padding: 5px; border: 1px solid rgb(255 250 240 / 24%); border-radius: 10px; color: var(--ivory); background: rgb(255 255 255 / 7%); font-size: .76rem; cursor: pointer; }.demo-auth button:disabled { opacity: .55; cursor: wait; }
-.auth-complete { margin-top: 28px; padding: 16px; border: 1px solid rgb(108 220 156 / 46%); border-radius: 15px; color: #d8ffe7; background: rgb(52 171 102 / 16%); box-shadow: 0 0 24px rgb(108 220 156 / 12%); line-height: 1.55; animation: auth-confirm .6s var(--motion-ease-out) both; }
-
 .wizard-error { position: relative; z-index: 2; margin: 0 24px 10px; color: #ffd0cf; font-size: .85rem; line-height: 1.4; }.wizard-actions { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 9px; padding: 15px 24px max(20px, env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, #10152f 18%); }.primary-action, .back-button { min-height: 54px; border: 0; border-radius: 15px; font: inherit; font-weight: 800; cursor: pointer; }.primary-action { flex: 1; color: #211a0d; background: linear-gradient(110deg, #e8c778, #d5ae58); box-shadow: 0 9px 22px rgb(0 0 0 / 20%); }.primary-action span { margin-left: 5px; }.primary-action:disabled { opacity: .55; cursor: not-allowed; }.back-button { width: 76px; color: var(--ivory); border: 1px solid rgb(255 255 255 / 18%); background: rgb(255 255 255 / 7%); }
 .primary-action:not(:disabled) { animation: cta-ready .65s var(--motion-ease-out) both; }
 .submission-overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; padding: 28px; color: var(--ivory); background: rgb(7 11 31 / 94%); text-align: center; backdrop-filter: blur(9px); }
@@ -164,7 +160,7 @@ h1 { margin: 12px 0; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1.12;
 .wizard-finish { align-items: center; justify-content: center; padding: 34px; text-align: center; }.wizard-finish h1 { font-size: clamp(2rem, 8vw, 3rem); }.wizard-finish p:not(.eyebrow) { max-width: 360px; color: #e2e0dd; line-height: 1.65; }.finish-star { margin-bottom: 17px; color: var(--warm-gold); font-size: 4rem; text-shadow: 0 0 28px rgb(213 174 88 / 70%); animation: orbit-glow 2.6s ease-in-out infinite alternate; }.participation-reference { margin-top: 12px; padding: 9px 12px; border-radius: 999px; color: var(--warm-gold); background: rgb(255 255 255 / 8%); font-size: .78rem; letter-spacing: .08em; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 :where(a, button, input, textarea):focus-visible { outline: 3px solid #f4cf78; outline-offset: 3px; }
-.wish-examples button, .demo-auth button { min-height: 44px; }
+.wish-examples button { min-height: 44px; }
 
 @keyframes ambient-twinkle { from { opacity: .2; transform: scale(.7); } to { opacity: 1; transform: scale(1.45); } }
 @keyframes starfield-twinkle { from { opacity: .12; filter: brightness(.8); } to { opacity: .38; filter: brightness(1.25); } }
@@ -174,7 +170,6 @@ h1 { margin: 12px 0; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1.12;
 @keyframes choice-confirm { 50% { transform: translateY(-3px) scale(1.05); box-shadow: 0 0 34px color-mix(in srgb, var(--sign-color) 65%, transparent); } }
 @keyframes limit-pulse { 50% { transform: scale(1.18); } }
 @keyframes soft-shake { 25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
-@keyframes auth-confirm { from { opacity: 0; transform: scale(.96); box-shadow: 0 0 0 rgb(108 220 156 / 0%); } to { opacity: 1; transform: scale(1); box-shadow: 0 0 28px rgb(108 220 156 / 18%); } }
 @keyframes cta-ready { from { transform: scale(.98); box-shadow: 0 0 0 rgb(213 174 88 / 0%); } to { transform: scale(1); box-shadow: 0 10px 30px rgb(213 174 88 / 30%); } }
 @keyframes submission-trace { from { opacity: .35; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
 @keyframes orbit-glow { from { transform: scale(.96); box-shadow: 0 0 18px rgb(213 174 88 / 16%); } to { transform: scale(1.04); box-shadow: 0 0 38px rgb(213 174 88 / 43%); } }

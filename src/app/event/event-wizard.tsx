@@ -6,12 +6,8 @@ import { useRouter } from "next/navigation";
 import { ZODIAC_SIGNS, type ZodiacSign } from "@/features/zodiac/catalog";
 
 const DRAFT_STORAGE_KEY = "zodiac-event-draft";
+const PARTICIPATION_STORAGE_KEY = "zodiac-event-participation";
 const stars = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"];
-const demoPersonas = [
-  { id: "starlight", label: "별빛 손님" },
-  { id: "comet", label: "혜성 손님" },
-  { id: "moon", label: "달빛 손님" },
-] as const;
 
 const constellationArt: Record<ZodiacSign["slug"], { path: string; stars: readonly [number, number][] }> = {
   aries: { path: "M5 34 L13 17 L23 25 L31 9 L43 19", stars: [[5, 34], [23, 25], [43, 19]] },
@@ -48,8 +44,7 @@ type Draft = {
 type EventWizardProps = {
   initialSign?: ZodiacSign["slug"];
   initialSpot?: string;
-  authenticated: boolean;
-  authError?: string;
+  restoreInvalid?: boolean;
 };
 
 function draftFromStorage(initialSign?: ZodiacSign["slug"], initialSpot?: string): Draft {
@@ -71,12 +66,11 @@ function draftFromStorage(initialSign?: ZodiacSign["slug"], initialSpot?: string
   }
 }
 
-export function EventWizard({ initialSign, initialSpot, authenticated, authError }: EventWizardProps) {
+export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }: EventWizardProps) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(() => draftFromStorage(initialSign, initialSpot));
   const [step, setStep] = useState(() => initialSign || draft.sign ? 2 : 1);
-  const [isAuthenticated, setIsAuthenticated] = useState(authenticated);
-  const [error, setError] = useState(authError ?? "");
+  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isParticipationSubmitting, setIsParticipationSubmitting] = useState(false);
   const [isSubmissionDelayed, setIsSubmissionDelayed] = useState(false);
@@ -85,8 +79,21 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
   const selectedSign = useMemo(() => ZODIAC_SIGNS.find((item) => item.slug === draft.sign), [draft.sign]);
 
   useEffect(() => {
-    sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    try { sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft)); } catch { /* Continue without draft recovery. */ }
   }, [draft]);
+
+  useEffect(() => {
+    try {
+      if (restoreInvalid) {
+        localStorage.removeItem(PARTICIPATION_STORAGE_KEY);
+        return;
+      }
+      const participationId = localStorage.getItem(PARTICIPATION_STORAGE_KEY);
+      if (participationId && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(participationId)) {
+        router.replace(`/event/result/${participationId}`);
+      }
+    } catch { /* Continue with a fresh participation when storage is unavailable. */ }
+  }, [restoreInvalid, router]);
 
   useEffect(() => () => {
     if (selectionTimer.current) clearTimeout(selectionTimer.current);
@@ -116,25 +123,6 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
     }, 260);
   }
 
-  async function authenticateDemo(persona: (typeof demoPersonas)[number]["id"]) {
-    setIsSubmitting(true);
-    setError("");
-    try {
-      const response = await fetch("/api/auth/demo", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ persona }),
-      });
-      const data = await response.json() as { message?: string };
-      if (!response.ok) throw new Error(data.message ?? "시연용 인증을 완료하지 못했습니다.");
-      setIsAuthenticated(true);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "시연용 인증을 완료하지 못했습니다.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
   async function submitParticipation() {
     if (!draft.wish.trim()) {
       setError("소원을 40자 이내로 적어 주세요.");
@@ -142,10 +130,6 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
     }
     if (!draft.requiredConsent) {
       setError("이벤트 참여를 위해 필수 동의가 필요합니다.");
-      return;
-    }
-    if (!isAuthenticated) {
-      setError("카드와 쿠폰을 보관하려면 인증을 먼저 완료해 주세요.");
       return;
     }
     setIsSubmitting(true);
@@ -160,6 +144,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
       const data = await response.json() as { participationId?: string; message?: string };
       if (!response.ok || !data.participationId) throw new Error(data.message ?? "참여를 저장하지 못했습니다.");
       sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      try { localStorage.setItem(PARTICIPATION_STORAGE_KEY, data.participationId); } catch { /* Current result remains available. */ }
       router.push(`/event/result/${data.participationId}`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "참여를 저장하지 못했습니다.");
@@ -218,14 +203,6 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
                   <label><input type="checkbox" checked={draft.requiredConsent} onChange={(event) => setField("requiredConsent", event.target.checked)} /><span><strong>[필수] 이벤트 참여 및 카드·쿠폰 발급 동의</strong><small>소원 카드와 쿠폰을 만들고 보관하는 데 필요해요.</small></span></label>
                 </div>
               </section>
-              <section className="identity-panel" aria-labelledby="identity-title">
-                <h2 id="identity-title">내 혜택을 보관할게요</h2>
-                <p className="panel-copy">인증하면 발급된 행운 카드와 쿠폰을 나중에도 다시 찾을 수 있어요.</p>
-                {isAuthenticated ? <div className="auth-complete" role="status">✓ 인증이 완료되었어요. 이제 이벤트에 참여할 수 있어요.</div> : <>
-                  <a className="kakao-button" href="/api/auth/kakao/start">카카오로 내 혜택 보관하기</a>
-                  <div className="demo-auth"><strong>행사 시연용 계정</strong><p>아래 계정은 화면을 체험하기 위한 시연용입니다. 실제 회원 가입이 아닙니다.</p><div>{demoPersonas.map((persona) => <button type="button" key={persona.id} disabled={isSubmitting} onClick={() => authenticateDemo(persona.id)}>{persona.label}</button>)}</div></div>
-                </>}
-              </section>
             </div>
           </div>
         )}
@@ -234,7 +211,7 @@ export function EventWizard({ initialSign, initialSpot, authenticated, authError
       {error && <p className="wizard-error" role="alert">{error}</p>}
       {step > 1 && <footer className="wizard-actions">
         <button className="back-button" type="button" onClick={() => { setStep((current) => current - 1); setError(""); }}>이전</button>
-        <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !isAuthenticated}>{isSubmitting ? "별빛을 모으는 중" : "이벤트 참여하기"} <span aria-hidden="true">✦</span></button>
+        <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !draft.wish.trim() || !draft.requiredConsent}>{isSubmitting ? "별빛을 모으는 중" : "이벤트 참여하기"} <span aria-hidden="true">✦</span></button>
       </footer>}
       {isParticipationSubmitting && <div className="submission-overlay" role="status" aria-live="polite">
         <div className="submission-constellation" aria-hidden="true"><i /><i /><i /><i /><span /></div>
