@@ -1,0 +1,61 @@
+services:
+  zodiac:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      APP_ORIGIN: https://zodiac.devfor.link
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}
+      S3_ENDPOINT: http://minio:9000
+    restart: unless-stopped
+    networks:
+      - traefik
+      - postgres
+      - minio
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik_default
+      traefik.http.routers.zodiac.rule: Host(`zodiac.devfor.link`)
+      traefik.http.routers.zodiac.entrypoints: web,websecure
+      traefik.http.routers.zodiac.tls: "true"
+      traefik.http.routers.zodiac.service: zodiac
+      traefik.http.routers.zodiac-store-login.rule: Host(`zodiac.devfor.link`) && PathRegexp(`^/api/store/[^/]+/login$`)
+      traefik.http.routers.zodiac-store-login.entrypoints: web,websecure
+      traefik.http.routers.zodiac-store-login.tls: "true"
+      traefik.http.routers.zodiac-store-login.priority: "100"
+      traefik.http.routers.zodiac-store-login.service: zodiac
+      traefik.http.routers.zodiac-store-login.middlewares: zodiac-store-login-limit
+      traefik.http.routers.zodiac-admin-login.rule: Host(`zodiac.devfor.link`) && Path(`/api/admin/login`)
+      traefik.http.routers.zodiac-admin-login.entrypoints: web,websecure
+      traefik.http.routers.zodiac-admin-login.tls: "true"
+      traefik.http.routers.zodiac-admin-login.priority: "100"
+      traefik.http.routers.zodiac-admin-login.service: zodiac
+      traefik.http.routers.zodiac-admin-login.middlewares: zodiac-store-login-limit
+      traefik.http.middlewares.zodiac-store-login-limit.ratelimit.average: "10"
+      traefik.http.middlewares.zodiac-store-login-limit.ratelimit.period: 1m
+      traefik.http.middlewares.zodiac-store-login-limit.ratelimit.burst: "5"
+      traefik.http.services.zodiac.loadbalancer.server.port: "3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  traefik:
+    name: traefik_default
+    external: true
+  postgres:
+    name: postgres_default
+    external: true
+  minio:
+    name: minio_default
+    external: true

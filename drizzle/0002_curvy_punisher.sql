@@ -1,0 +1,1 @@
+ALTER TABLE "result_cards" ADD COLUMN "claim_token" varchar(64) DEFAULT '' NOT NULL;

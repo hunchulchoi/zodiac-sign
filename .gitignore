@@ -2,8 +2,13 @@
 .env.local
 .env.*.local
 .next/
+*.tsbuildinfo
 node_modules/
 coverage/
 dist/
 *.log
+test-results/
+playwright-report/
+.playwright-cli/
 .DS_Store
+.superpowers/
