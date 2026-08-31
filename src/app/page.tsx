@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { ZODIAC_SIGNS } from "@/features/zodiac/catalog";
 import { zodiacQrDataUrl } from "@/features/zodiac/qr";
 
@@ -71,6 +72,21 @@ export default async function HomePage() {
             ))}
           </ul>
         </nav>
+        <aside className="demo-access" aria-label="데모 접속 정보">
+          <div>
+            <span>STORE DEMO</span>
+            <strong>서울 별빛정원점</strong>
+            <code>PIN 261112</code>
+            <Link href="/store/seoul-garden" aria-label="매장 데모 열기">매장 화면 열기</Link>
+          </div>
+          <div>
+            <span>ADMIN DEMO</span>
+            <strong>admin@zodiac-event.local</strong>
+            <code>StarDemo2026!</code>
+            <Link href="/admin" aria-label="관리자 데모 열기">관리자 화면 열기</Link>
+          </div>
+          <p>공개 테스트 전용 정보이며 실제 운영 계정과 분리됩니다.</p>
+        </aside>
       </section>
     </main>
   );

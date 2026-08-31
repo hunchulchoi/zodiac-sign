@@ -42,13 +42,13 @@ export async function seedDatabase() {
       await tx
         .insert(stores)
         .values({ ...store, pinHash: storePinHash })
-        .onConflictDoNothing({ target: stores.slug });
+        .onConflictDoUpdate({ target: stores.slug, set: { name: store.name, pinHash: storePinHash, updatedAt: new Date() } });
     }
 
     await tx
       .insert(adminUsers)
       .values({ email: "admin@zodiac-event.local", passwordHash: adminPasswordHash })
-      .onConflictDoNothing({ target: adminUsers.email });
+      .onConflictDoUpdate({ target: adminUsers.email, set: { passwordHash: adminPasswordHash, updatedAt: new Date() } });
   });
 }
 

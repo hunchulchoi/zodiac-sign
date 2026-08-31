@@ -51,4 +51,16 @@ describe("home zodiac QR kit", () => {
     expect(rows).toHaveLength(3);
     expect(rows.map((row) => row.querySelectorAll("article").length)).toEqual([4, 4, 4]);
   });
+
+  it("publishes the approved demo-only store and admin access details", async () => {
+    const { default: HomePage } = await import("./page");
+    render(await HomePage());
+
+    const access = screen.getByRole("complementary", { name: "데모 접속 정보" });
+    expect(access.textContent).toContain("PIN 261112");
+    expect(access.textContent).toContain("admin@zodiac-event.local");
+    expect(access.textContent).toContain("StarDemo2026!");
+    expect(screen.getByRole("link", { name: "매장 데모 열기" }).getAttribute("href")).toBe("/store/seoul-garden");
+    expect(screen.getByRole("link", { name: "관리자 데모 열기" }).getAttribute("href")).toBe("/admin");
+  });
 });
