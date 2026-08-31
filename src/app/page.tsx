@@ -1,10 +1,23 @@
+import type { CSSProperties } from "react";
+import { ZODIAC_SIGNS } from "@/features/zodiac/catalog";
+import { zodiacQrDataUrl } from "@/features/zodiac/qr";
+
 const demos = [
   { href: "/event", title: "방문자 이벤트", description: "별자리를 고르고 나만의 행운 카드를 받아보세요." },
   { href: "/store/seoul-garden", title: "매장 쿠폰 확인", description: "쿠폰을 확인하고 매장에서 혜택을 사용하세요." },
   { href: "/admin", title: "관리자 데모", description: "이벤트 참여와 쿠폰 현황을 확인하세요." },
 ];
 
-export default function HomePage() {
+export const runtime = "nodejs";
+
+export default async function HomePage() {
+  const origin = process.env.APP_ORIGIN ?? "https://zodiac.devfor.link";
+  const zodiacQrs = await Promise.all(ZODIAC_SIGNS.map(async (sign) => {
+    const url = new URL("/event", origin);
+    url.searchParams.set("sign", sign.slug);
+    return { sign, url: url.toString(), image: await zodiacQrDataUrl(url.toString(), sign) };
+  }));
+
   return (
     <main className="landing-shell">
       <section className="landing-card" aria-labelledby="landing-title">
@@ -23,6 +36,24 @@ export default function HomePage() {
             ))}
           </ul>
         </nav>
+        <section className="zodiac-qr-section" aria-labelledby="zodiac-qr-title">
+          <p className="eyebrow">ON-SITE QR KIT</p>
+          <h2 id="zodiac-qr-title">별자리 현장 QR 12종</h2>
+          <p>인쇄할 QR을 저장하거나 휴대폰으로 스캔해 별자리별 참여 화면을 확인하세요.</p>
+          <div className="zodiac-qr-grid">
+            {zodiacQrs.map(({ sign, url, image }) => (
+              <article className="zodiac-qr-card" key={sign.slug} style={{ "--qr-accent": sign.accentColor } as CSSProperties}>
+                <a className="zodiac-qr-open" href={url} aria-label={`${sign.koreanName} 이벤트 열기`}>
+                  {/* Generated data URL is the final downloadable QR image. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={image} width="720" height="720" alt={`${sign.koreanName} 현장 진입 QR`} />
+                </a>
+                <div><strong>{sign.koreanName}</strong><span>{sign.dateRange}</span></div>
+                <a className="zodiac-qr-download" href={image} download={`zodiac-${sign.slug}-qr.png`} aria-label={`${sign.koreanName} QR PNG 저장`}>PNG 저장</a>
+              </article>
+            ))}
+          </div>
+        </section>
       </section>
     </main>
   );
