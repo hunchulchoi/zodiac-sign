@@ -25,7 +25,7 @@ export async function ensureResultCard(participationId: string, identityKey: str
     // Each lease writes a distinct object so a pre-timeout worker cannot
     // overwrite bytes after a newer claimant has become READY.
     const objectKey = resultCardObjectKey(source.event.id, participationId, claim.card.claimToken);
-    const image = await renderResultCard({ signName: sign.koreanName, wish: source.participation.wish, fortune: sign.fortune, accentColor: sign.accentColor });
+    const image = await renderResultCard({ signSlug: sign.slug, signName: sign.koreanName, participatedAt: source.participation.createdAt, wish: source.participation.wish, fortune: sign.fortune, accentColor: sign.accentColor });
     await uploadResultCard(objectKey, image);
     const ready = await markResultCardReady(claim.card.id, claim.card.claimToken, objectKey);
     if (!ready) throw new Error("카드 준비 상태를 저장하지 못했습니다.");
