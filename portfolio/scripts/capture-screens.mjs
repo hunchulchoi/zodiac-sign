@@ -10,7 +10,7 @@ const baseUrl = (configuredBaseUrl || "https://zodiac.devfor.link").replace(/\/$
 const outputDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../captures");
 const mobile = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true };
 const store = { viewport: { width: 720, height: 1000 }, deviceScaleFactor: 3 };
-const admin = { viewport: { width: 1440, height: 810 }, deviceScaleFactor: 1 };
+const admin = { viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 };
 const demoSubject = "demo-starlight";
 
 const captureFiles = [
@@ -20,8 +20,8 @@ const captureFiles = [
   ["coupon-mobile.png", 1170, 2532],
   ["store-login.png", 2160, 3000],
   ["store-console.png", 2160, 3000],
-  ["admin-dashboard.png", 1440, 810],
-  ["admin-charts.png", 1440, 810],
+  ["admin-dashboard.png", 1440, 1000],
+  ["admin-charts.png", 1440, 1000],
 ];
 
 function required(name) {
@@ -45,6 +45,15 @@ async function demoIdentityToken(sessionSecret, identityHmacSecret) {
 async function expectVisible(locator, description) {
   await locator.first().waitFor({ state: "visible", timeout: 20_000 });
   if (await locator.count() === 0) throw new Error(`Missing expected ${description}.`);
+}
+
+async function expectInViewport(locator, description) {
+  await expectVisible(locator, description);
+  const box = await locator.first().boundingBox();
+  const viewport = await locator.first().evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  if (!box || box.x < 0 || box.y < 0 || box.x + box.width > viewport.width || box.y + box.height > viewport.height) {
+    throw new Error(`Expected ${description} to be within the viewport.`);
+  }
 }
 
 async function assertNoSecretOnScreen(page, secrets) {
@@ -95,11 +104,15 @@ async function captureVisitor(browser, token, secrets, urls) {
     await context.addCookies([{ name: "zodiac_identity", value: token, url: baseUrl, httpOnly: true, secure: true, sameSite: "Lax" }]);
     await page.goto(`${baseUrl}/event?sign=aries&spot=portfolio-capture`, { waitUntil: "networkidle" });
     await page.locator(".qr-entry-intro").waitFor({ state: "detached", timeout: 8_000 });
-    await capture(page, "wish-mobile.png", page.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" }), secrets, urls);
-
     await page.getByRole("button", { name: "데모 안내 닫기" }).click();
     await page.locator("#wish").fill("오늘도 별빛처럼 반짝이는 하루");
     await page.getByLabel(/필수.*이벤트 참여/).check();
+    await page.locator("#wish").evaluate((element) => element.scrollIntoView({ block: "center" }));
+    await expectInViewport(page.locator("#wish"), "wish textarea");
+    await expectInViewport(page.locator(".wish-field small"), "wish counter");
+    await expectInViewport(page.getByLabel(/필수.*이벤트 참여/), "required consent");
+    await expectInViewport(page.getByRole("button", { name: /이벤트 참여하기/ }), "visitor submit action");
+    await capture(page, "wish-mobile.png", page.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" }), secrets, urls);
     await page.getByRole("button", { name: /이벤트 참여하기/ }).click();
     await page.waitForURL(/\/event\/result\/[0-9a-f-]+$/, { timeout: 30_000 });
     await expectVisible(page.getByRole("img", { name: "별자리 결과 카드" }), "result card image");
