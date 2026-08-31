@@ -89,4 +89,4 @@ Task 8: actual `npm run demo:reset` executed after explicit user approval; read-
 - Verification: focused identity/API/UI/ownership tests PASS; login-free Playwright suite PASS (7/7), including same-browser restoration and cross-browser URL-only rejection.
 - Cursor review P1 addressed: cookie-less parallel first requests now send the same browser `deviceId`, producing the same HMAC identity and converging on the existing event/user uniqueness constraint.
 - Cursor follow-up P1 addressed: Web Locks serializes first participation across simultaneous tabs through cookie receipt; focused component coverage verifies the lock boundary.
-- Deployment: pending final full-suite verification and public mobile smoke check.
+- Deployment: commit `0f401f5` pushed to `feat/mvp`; container rebuilt healthy; public 375×812 smoke PASS at `https://zodiac.devfor.link/event?sign=leo` (auth UI absent, CTA enabled after wish/required consent, no horizontal overflow, Leo guidance art present).
