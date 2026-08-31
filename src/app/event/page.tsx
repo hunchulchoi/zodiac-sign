@@ -1,4 +1,5 @@
 import { EventWizard } from "./event-wizard";
+import { EventVisitTracker } from "./event-visit-tracker";
 import { isZodiacSign } from "@/features/zodiac/catalog";
 
 type EventPageProps = {
@@ -12,6 +13,7 @@ export default async function EventPage({ searchParams }: EventPageProps) {
 
   return (
     <main className="event-shell">
+      <EventVisitTracker sign={initialSign} spot={initialSpot} />
       <EventWizard
         initialSign={initialSign}
         initialSpot={initialSpot}
