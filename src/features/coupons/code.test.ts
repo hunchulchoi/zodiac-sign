@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateCouponCode, normalizeCouponCode } from "./code";
+import { formatCouponCodeInput, generateCouponCode, normalizeCouponCode } from "./code";
 
 describe("coupon codes", () => {
   it("generates readable uppercase codes without ambiguous characters", () => {
@@ -12,5 +12,12 @@ describe("coupon codes", () => {
     expect(normalizeCouponCode(" star-abcd 2345 ")).toBe("STAR-ABCD2345");
     expect(normalizeCouponCode("STAR-ABCD-EFGH")).toBe("STAR-ABCDEFGH");
     expect(normalizeCouponCode("STAR-ABCD-2345!")).toBeUndefined();
+  });
+
+  it("masks staff input as STAR-XXXX-XXXX while typing", () => {
+    expect(formatCouponCodeInput("")).toBe("STAR-");
+    expect(formatCouponCodeInput("a")).toBe("STAR-A");
+    expect(formatCouponCodeInput("star-abcd2345")).toBe("STAR-ABCD-2345");
+    expect(formatCouponCodeInput("ABCD-2345-extra")).toBe("STAR-ABCD-2345");
   });
 });

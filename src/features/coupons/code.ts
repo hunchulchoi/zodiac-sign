@@ -19,3 +19,8 @@ export function formatCouponCode(value: string): string {
   if (!normalized) return value;
   return `${normalized.slice(0, 9)}-${normalized.slice(9)}`;
 }
+
+export function formatCouponCodeInput(value: string): string {
+  const body = value.toUpperCase().replace(/^STAR-?/, "").replace(/[^A-HJ-NP-Z2-9]/g, "").slice(0, 8);
+  return `STAR-${body.slice(0, 4)}${body.length > 4 ? `-${body.slice(4)}` : ""}`;
+}

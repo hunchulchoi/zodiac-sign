@@ -47,7 +47,7 @@ describe("coupon service", () => {
   });
 
   it("allows exactly one concurrent redemption and reports the original store", async () => {
-    const { issueCoupon, redeemCoupon } = await import("./service");
+    const { issueCoupon, listRecentStoreRedemptions, redeemCoupon } = await import("./service");
     const { coupon } = await issueCoupon(participationId, ownerIdentity);
     const results = await Promise.all([
       redeemCoupon(storeAId, coupon.code),
@@ -59,5 +59,9 @@ describe("coupon service", () => {
     const used = results.find((result) => result.status === "ALREADY_REDEEMED");
     expect(used).toMatchObject({ storeName: expect.stringMatching(/별빛 카페|달빛 상점/) });
     expect(await db.$count(redemptions, eq(redemptions.couponId, coupon.id))).toBe(1);
+    const winningStoreId = results[0].status === "REDEEMED" ? storeAId : storeBId;
+    expect(await listRecentStoreRedemptions(winningStoreId)).toEqual([
+      expect.objectContaining({ code: coupon.code, redeemedAt: expect.any(Date) }),
+    ]);
   });
 });
