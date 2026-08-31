@@ -23,7 +23,9 @@ describe("EventWizard zodiac selection", () => {
     vi.useFakeTimers();
     render(<EventWizard initialSign="leo" />);
 
-    expect(screen.getByRole("status").textContent).toContain("사자자리의 별빛을 발견했어요");
+    const intro = screen.getByRole("status");
+    expect(intro.textContent).toContain("사자자리의 별빛을 발견했어요");
+    expect(intro.style.position).toBe("fixed");
     act(() => vi.advanceTimersByTime(1200));
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.getByRole("heading", { name: "별빛이 건네는 오늘의 안내" })).not.toBeNull();

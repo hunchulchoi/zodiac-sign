@@ -175,7 +175,7 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
 
   return (
     <section className="wizard-card" aria-labelledby="event-title">
-      {showQrIntro && selectedSign && <div className="qr-entry-intro" role="status" aria-live="polite" style={{ "--sign-color": selectedSign.accentColor } as CSSProperties}>
+      {showQrIntro && selectedSign && <div className="qr-entry-intro" role="status" aria-live="polite" style={{ "--sign-color": selectedSign.accentColor, position: "fixed" } as CSSProperties}>
         <div className="qr-entry-burst" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
         <div className="qr-entry-constellation" aria-hidden="true"><ZodiacConstellation sign={selectedSign} /></div>
         <p className="eyebrow">QR STAR FOUND</p>
