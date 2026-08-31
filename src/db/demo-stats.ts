@@ -3,7 +3,9 @@ import { randomUUID } from "node:crypto";
 export const DEMO_STATS_PREFIX = "stats-demo-2026";
 
 const SIGNS = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"];
+const SIGN_WEIGHTS = [32, 25, 21, 18, 28, 16, 23, 14, 20, 12, 19, 12];
 const PEAK_HOURS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+const WEIGHTED_SIGNS = SIGNS.flatMap((sign, index) => Array.from({ length: SIGN_WEIGHTS[index] }, () => sign));
 
 function seoulTime(dayOffset: number, hour: number, minute: number) {
   return new Date(Date.UTC(2026, 10, 12 + dayOffset, hour - 9, minute));
@@ -18,7 +20,7 @@ export function buildDemoStats() {
       userId: randomUUID(),
       participationId: randomUUID(),
       identityKey: `${DEMO_STATS_PREFIX}-user-${String(index + 1).padStart(3, "0")}`,
-      sign: SIGNS[(index * 5 + Math.floor(index / 12)) % SIGNS.length],
+      sign: WEIGHTED_SIGNS[index],
       wish: ["건강하고 행복한 한 해", "새로운 도전을 시작할 용기", "소중한 사람과 따뜻한 시간", "바라는 일이 이루어지는 연말"][index % 4],
       spot: `${DEMO_STATS_PREFIX}-spot-${(index % 4) + 1}`,
       createdAt,
