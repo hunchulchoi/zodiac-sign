@@ -559,6 +559,8 @@ h2, h3 { word-break: keep-all; text-wrap: balance; }
   word-break: keep-all;
   text-wrap: pretty;
 }
+.demo-reset-trigger { display: inline; padding: 0; border: 0; color: inherit; background: transparent; font: inherit; cursor: text; }
+.demo-reset-trigger:focus-visible { border-radius: 3px; outline: 2px solid var(--warm-gold); outline-offset: 2px; }
 
 .site-footer-nav {
   display: flex;

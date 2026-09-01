@@ -1,14 +1,26 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteFooter } from "./site-footer";
 
 vi.stubGlobal("React", React);
+const replaceMock = vi.fn();
+const refreshMock = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: replaceMock, refresh: refreshMock }) }));
 
 describe("SiteFooter", () => {
-  afterEach(cleanup);
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal("React", React);
+  });
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    sessionStorage.clear();
+    vi.unstubAllGlobals();
+  });
 
   it("renders the footer with logo, description, and navigation links", () => {
     render(<SiteFooter />);
@@ -35,5 +47,22 @@ describe("SiteFooter", () => {
     expect(screen.queryByRole("link", { name: "별자리 이벤트 참여" })).toBeNull();
     expect(screen.queryByRole("link", { name: "관리자 통계 콘솔" })).toBeNull();
     expect(screen.getByText(/© 2026 ZODIAC EVENT. All rights reserved./)).toBeTruthy();
+  });
+
+  it("clears only browser participation state after the MVP reset is confirmed", async () => {
+    localStorage.setItem("zodiac-event-participation", "participation-1");
+    localStorage.setItem("zodiac-event-device-id", "device-1");
+    sessionStorage.setItem("zodiac-event-draft", "draft");
+    vi.stubGlobal("confirm", vi.fn(() => true));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ reset: true }), { status: 200 })));
+
+    render(<SiteFooter testMode />);
+    fireEvent.doubleClick(screen.getByRole("button", { name: "MVP 테스트 응모 초기화" }));
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/demo/reset", { method: "POST" }));
+    expect(localStorage.getItem("zodiac-event-participation")).toBeNull();
+    expect(localStorage.getItem("zodiac-event-device-id")).toBeNull();
+    expect(sessionStorage.getItem("zodiac-event-draft")).toBeNull();
+    expect(replaceMock).toHaveBeenCalledWith("/event");
   });
 });

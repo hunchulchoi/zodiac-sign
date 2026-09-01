@@ -6,6 +6,8 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 FROM dependencies AS builder
+ARG MVP_TEST_MODE=false
+ENV MVP_TEST_MODE=$MVP_TEST_MODE
 COPY . .
 RUN npm run build
 

@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { DemoResetTrigger } from "./demo-reset-trigger";
 
 type SiteFooterProps = {
   hideNav?: boolean;
+  testMode?: boolean;
 };
 
-export function SiteFooter({ hideNav = false }: SiteFooterProps) {
+export function SiteFooter({ hideNav = false, testMode = process.env.MVP_TEST_MODE === "true" }: SiteFooterProps) {
   return (
     <footer className={`site-footer${hideNav ? " is-minimal" : ""}`} role="contentinfo" aria-label="사이트 푸터">
       <div className="site-footer-inner">
@@ -15,7 +17,7 @@ export function SiteFooter({ hideNav = false }: SiteFooterProps) {
             <span className="site-footer-tag">ZODIAC EVENT</span>
           </div>
           <p className="site-footer-desc">
-            별들이 건네는 오늘의 행운을 확인하고, 소원을 별빛 카드로 간직해 보세요.
+            별들이 건네는 오늘의 <DemoResetTrigger enabled={testMode} /> 확인하고, 소원을 별빛 카드로 간직해 보세요.
           </p>
         </div>
 

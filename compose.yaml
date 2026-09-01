@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        MVP_TEST_MODE: ${MVP_TEST_MODE:-false}
     env_file:
       - .env
     environment:
@@ -10,6 +12,7 @@ services:
       APP_ORIGIN: https://zodiac.devfor.link
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}
       S3_ENDPOINT: http://minio:9000
+      MVP_TEST_MODE: ${MVP_TEST_MODE:-false}
     restart: unless-stopped
     networks:
       - traefik
