@@ -6,10 +6,9 @@ import { useRouter } from "next/navigation";
 const LOCAL_KEYS = ["zodiac-event-participation", "zodiac-event-device-id"];
 const SESSION_KEYS = ["zodiac-event-draft"];
 
-export function DemoResetTrigger({ enabled }: { enabled: boolean }) {
+function ActiveDemoResetTrigger() {
   const router = useRouter();
   const [error, setError] = useState("");
-  if (!enabled) return <>행운을</>;
 
   async function reset() {
     if (!window.confirm("이 브라우저의 테스트 참여 기록을 초기화할까요? 서버의 이벤트 데이터는 삭제되지 않습니다.")) return;
@@ -29,3 +28,9 @@ export function DemoResetTrigger({ enabled }: { enabled: boolean }) {
     {error && <span className="sr-only" role="alert">{error}</span>}
   </>;
 }
+
+export function DemoResetTrigger({ enabled }: { enabled: boolean }) {
+  if (!enabled) return <>행운을</>;
+  return <ActiveDemoResetTrigger />;
+}
+

@@ -123,6 +123,8 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
     return () => clearTimeout(timer);
   }, [isParticipationSubmitting]);
 
+  const [stepDirection, setStepDirection] = useState<"forward" | "backward">("forward");
+
   function setField<K extends keyof Draft>(field: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [field]: value }));
     setError("");
@@ -133,6 +135,7 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
     setField("sign", sign);
     setIsSelecting(true);
     selectionTimer.current = setTimeout(() => {
+      setStepDirection("forward");
       setStep(2);
       setIsSelecting(false);
     }, 260);
@@ -193,7 +196,7 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
 
       <div className="wizard-stage" data-step={step}>
         {step === 1 && (
-          <div className="wizard-panel" aria-labelledby="select-sign-title">
+          <div className={`wizard-panel ${stepDirection === "forward" ? "panel-enter-forward" : "panel-enter-backward"}`} aria-labelledby="select-sign-title">
             <div className="constellation" aria-hidden="true">
               <svg viewBox="0 0 240 130" role="presentation"><path d="M14 105 L60 35 L112 82 L164 23 L225 72" /><circle cx="14" cy="105" r="4" /><circle cx="60" cy="35" r="4" /><circle cx="112" cy="82" r="4" /><circle cx="164" cy="23" r="4" /><circle cx="225" cy="72" r="4" /></svg>
             </div>
@@ -209,7 +212,7 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
         )}
 
         {step === 2 && (
-          <div className="wizard-panel guidance-panel" aria-labelledby="guidance-title">
+          <div className={`wizard-panel guidance-panel ${stepDirection === "forward" ? "panel-enter-forward" : "panel-enter-backward"}`} aria-labelledby="guidance-title">
             <span className="guidance-orbit" aria-hidden="true" style={{ "--sign-color": selectedSign?.accentColor ?? "var(--warm-gold)" } as CSSProperties}>{selectedSign && <ZodiacConstellation sign={selectedSign} />}</span>
             <p className="eyebrow">{selectedSign?.koreanName ?? "YOUR SIGN"}</p>
             <h2 id="guidance-title">별빛이 건네는 오늘의 안내</h2>
@@ -231,7 +234,7 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
 
       {error && <p className="wizard-error" role="alert">{error}</p>}
       {step > 1 && <footer className="wizard-actions">
-        <button className="back-button" type="button" onClick={() => { setStep((current) => current - 1); setError(""); }}>이전</button>
+        <button className="back-button" type="button" onClick={() => { setStepDirection("backward"); setStep((current) => current - 1); setError(""); }}>이전</button>
         <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !draft.wish.trim() || !draft.requiredConsent}>{isSubmitting ? "별빛을 모으는 중" : "이벤트 참여하기"} <span aria-hidden="true">✦</span></button>
       </footer>}
       {isParticipationSubmitting && <div className="submission-overlay" role="status" aria-live="polite">

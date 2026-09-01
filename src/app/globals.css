@@ -303,6 +303,7 @@ h2, h3 { word-break: keep-all; text-wrap: balance; }
 @keyframes supanova-card-in { from { opacity: 0; transform: translateY(20px) scale(0.97); filter: blur(4px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
 @keyframes supanova-item-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes supanova-fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes supanova-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes supanova-toast-in { from { opacity: 0; transform: translateY(-8px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes float-sparkle { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1); } 50% { transform: translateY(-4px) rotate(15deg) scale(1.2); } }
 @keyframes orbit-float { 0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 0 36px rgb(213 174 88 / 22%); } 50% { transform: translateY(-8px) scale(1.04); box-shadow: 0 0 54px rgb(213 174 88 / 48%); } }
@@ -324,6 +325,108 @@ h2, h3 { word-break: keep-all; text-wrap: balance; }
 @keyframes qr-star-pop { from { opacity: 0; transform: scale(.2); transform-origin: center; } to { opacity: 1; transform: scale(1); transform-origin: center; } }
 @keyframes qr-star-scatter { from { opacity: 0; transform: translate(-50%,-50%) scale(.2); } 38% { opacity: 1; } to { opacity: .12; transform: translate(calc(-50% + var(--star-x)),calc(-50% + var(--star-y))) scale(1.25); } }
 @keyframes qr-copy-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Supanova Route & Page Transitions */
+@keyframes supanova-route-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.975);
+    filter: blur(5px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.event-route-transition {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: supanova-route-enter 0.52s var(--motion-ease-spring) both;
+  will-change: transform, opacity, filter;
+}
+
+@keyframes root-route-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.root-route-transition {
+  width: 100%;
+  min-height: 100dvh;
+  animation: root-route-enter 0.45s var(--motion-ease-spring) both;
+}
+
+/* Wizard Step Transitions */
+@keyframes panel-enter-forward {
+  0% {
+    opacity: 0;
+    transform: translateX(24px) scale(0.98);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes panel-enter-backward {
+  0% {
+    opacity: 0;
+    transform: translateX(-24px) scale(0.98);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.panel-enter-forward {
+  animation: panel-enter-forward 0.42s var(--motion-ease-spring) both;
+  will-change: transform, opacity, filter;
+}
+
+.panel-enter-backward {
+  animation: panel-enter-backward 0.42s var(--motion-ease-spring) both;
+  will-change: transform, opacity, filter;
+}
+
+/* Browser View Transitions */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: supanova-view-out 0.25s cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(root) {
+  animation: supanova-view-in 0.45s var(--motion-ease-spring) both;
+}
+@keyframes supanova-view-out {
+  0% { opacity: 1; transform: scale(1); filter: blur(0); }
+  100% { opacity: 0; transform: scale(0.97) translateY(-8px); filter: blur(4px); }
+}
+@keyframes supanova-view-in {
+  0% { opacity: 0; transform: scale(1.02) translateY(12px); filter: blur(5px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+}
 
 @media (min-width: 620px) { .event-shell { padding: 40px; }.wizard-header { padding: 36px 36px 22px; }.wizard-stage { padding: 0 36px 26px; }.wizard-actions { padding-left: 36px; padding-right: 36px; }.wizard-error { margin-left: 36px; margin-right: 36px; }.zodiac-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
