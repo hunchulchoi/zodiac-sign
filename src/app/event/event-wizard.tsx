@@ -127,14 +127,14 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-    document.documentElement.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-    document.body.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    window.scrollTo?.({ top: 0, left: 0, behavior: "smooth" });
+    document.documentElement?.scrollTo?.({ top: 0, left: 0, behavior: "smooth" });
+    document.body?.scrollTo?.({ top: 0, left: 0, behavior: "smooth" });
     const scrollContainers = document.querySelectorAll(
       ".event-shell, .result-shell, .coupon-shell, .event-layout-shell"
     );
     scrollContainers.forEach((el) => {
-      el.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      el.scrollTo?.({ top: 0, left: 0, behavior: "smooth" });
     });
   }, [step]);
 
