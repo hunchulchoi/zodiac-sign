@@ -12,7 +12,10 @@ afterEach(() => {
 describe("ResultCardActions", () => {
   it("continues from a completed result to the owned coupon page", () => {
     render(<ResultCardActions participationId="participation-1" imageUrl="/api/participations/participation-1/card/image" failed={false} couponRedeemed={false} />);
+    const save = screen.getByRole("button", { name: "카드 저장하기" });
     const coupon = screen.getByRole("link", { name: /현장 쿠폰 받기/ });
+    expect(save.querySelector('[data-icon="download"]')).toBeTruthy();
+    expect(coupon.querySelector('[data-icon="ticket"]')).toBeTruthy();
     expect(coupon.getAttribute("href")).toBe("/event/coupon/participation-1");
     expect(screen.getByText("저장이 안 되면 이미지를 길게 눌러 주세요.")).toBeTruthy();
   });

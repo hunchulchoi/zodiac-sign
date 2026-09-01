@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { Download, Ticket } from "lucide-react";
 import { copyTextWithFallback, downloadBlob } from "./client-actions";
 
 const caption = "나의 별자리 소원 카드가 도착했어요 ✦\n#별자리소원이벤트 #오늘의별빛 #나만의행운카드";
@@ -53,11 +54,17 @@ export function ResultCardActions({ participationId, imageUrl, failed, couponRed
   if (failed) return <section className="result-retry" aria-live="polite"><p>별빛을 카드에 담는 중 문제가 생겼어요.</p><button type="button" onClick={retry} disabled={retrying}>{retrying ? "다시 만드는 중" : "카드 다시 만들기"}</button>{notice && <p role="status">{notice}</p>}</section>;
 
   return <section className="result-actions" aria-label="카드 저장 및 다음 단계">
-    <button className="result-save" type="button" onClick={saveOrShare}>카드 저장하기 <span aria-hidden="true">↓</span></button>
+    <button className="result-save" type="button" onClick={saveOrShare}>
+      <Download className="action-icon" data-icon="download" aria-hidden="true" strokeWidth={2.2} />
+      카드 저장하기
+    </button>
     <p className="save-guide"><span aria-hidden="true">☝</span> 저장이 안 되면 이미지를 길게 눌러 주세요.</p>
     {couponRedeemed
       ? <p className="coupon-cta is-complete" role="status">현장 쿠폰 사용 완료</p>
-      : <Link className="coupon-cta" href={`/event/coupon/${participationId}`}>현장 쿠폰 받기</Link>}
+      : <Link className="coupon-cta" href={`/event/coupon/${participationId}`}>
+        <Ticket className="action-icon" data-icon="ticket" aria-hidden="true" strokeWidth={2.2} />
+        현장 쿠폰 받기
+      </Link>}
     <button className="hashtag-action" type="button" onClick={copyCaption}># 해시태그 복사하기</button>
     {notice && <p className="copy-toast" role="status">{notice}</p>}
   </section>;
