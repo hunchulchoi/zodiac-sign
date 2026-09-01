@@ -125,6 +125,19 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
 
   const [stepDirection, setStepDirection] = useState<"forward" | "backward">("forward");
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    document.documentElement.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    document.body.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    const scrollContainers = document.querySelectorAll(
+      ".event-shell, .result-shell, .coupon-shell, .event-layout-shell"
+    );
+    scrollContainers.forEach((el) => {
+      el.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    });
+  }, [step]);
+
   function setField<K extends keyof Draft>(field: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [field]: value }));
     setError("");
@@ -195,48 +208,59 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
       </header>
 
       <div className="wizard-stage" data-step={step}>
-        {step === 1 && (
-          <div className={`wizard-panel ${stepDirection === "forward" ? "panel-enter-forward" : "panel-enter-backward"}`} aria-labelledby="select-sign-title">
-            <div className="constellation" aria-hidden="true">
-              <svg viewBox="0 0 240 130" role="presentation"><path d="M14 105 L60 35 L112 82 L164 23 L225 72" /><circle cx="14" cy="105" r="4" /><circle cx="60" cy="35" r="4" /><circle cx="112" cy="82" r="4" /><circle cx="164" cy="23" r="4" /><circle cx="225" cy="72" r="4" /></svg>
-            </div>
-            <h2 id="select-sign-title">어느 별자리인가요?</h2>
-            <p className="panel-copy">나의 별을 선택하면 행운의 방향을 알려 드릴게요.</p>
-            <div className="zodiac-grid" role="radiogroup" aria-label="별자리 선택">
-              {ZODIAC_SIGNS.map((sign) => {
-                const selected = draft.sign === sign.slug;
-                return <button className="zodiac-choice" data-selected={selected || undefined} data-confirming={selected && isSelecting || undefined} disabled={isSelecting} key={sign.slug} onClick={() => selectSign(sign.slug)} role="radio" aria-checked={selected} style={{ "--sign-color": sign.accentColor } as CSSProperties} type="button"><ZodiacConstellation sign={sign} /><strong>{sign.koreanName}</strong><small>{sign.dateRange}</small></button>;
-              })}
-            </div>
+        <div className="wizard-panel" aria-labelledby="select-sign-title">
+          <div className="constellation" aria-hidden="true">
+            <svg viewBox="0 0 240 130" role="presentation"><path d="M14 105 L60 35 L112 82 L164 23 L225 72" /><circle cx="14" cy="105" r="4" /><circle cx="60" cy="35" r="4" /><circle cx="112" cy="82" r="4" /><circle cx="164" cy="23" r="4" /><circle cx="225" cy="72" r="4" /></svg>
           </div>
-        )}
+          <h2 id="select-sign-title">어느 별자리인가요?</h2>
+          <p className="panel-copy">나의 별을 선택하면 행운의 방향을 알려 드릴게요.</p>
+          <div className="zodiac-grid" role="radiogroup" aria-label="별자리 선택">
+            {ZODIAC_SIGNS.map((sign) => {
+              const selected = draft.sign === sign.slug;
+              return <button className="zodiac-choice" data-selected={selected || undefined} data-confirming={selected && isSelecting || undefined} disabled={isSelecting} key={sign.slug} onClick={() => selectSign(sign.slug)} role="radio" aria-checked={selected} style={{ "--sign-color": sign.accentColor } as CSSProperties} type="button"><ZodiacConstellation sign={sign} /><strong>{sign.koreanName}</strong><small>{sign.dateRange}</small></button>;
+            })}
+          </div>
+        </div>
 
         {step === 2 && (
-          <div className={`wizard-panel guidance-panel ${stepDirection === "forward" ? "panel-enter-forward" : "panel-enter-backward"}`} aria-labelledby="guidance-title">
-            <span className="guidance-orbit" aria-hidden="true" style={{ "--sign-color": selectedSign?.accentColor ?? "var(--warm-gold)" } as CSSProperties}>{selectedSign && <ZodiacConstellation sign={selectedSign} />}</span>
-            <p className="eyebrow">{selectedSign?.koreanName ?? "YOUR SIGN"}</p>
-            <h2 id="guidance-title">별빛이 건네는 오늘의 안내</h2>
-            <p className="fortune">“{selectedSign?.fortune ?? "당신의 별빛이 좋은 방향을 비춰 줄 거예요."}”</p>
-            <div className="combined-participation">
-              <section aria-labelledby="wish-title">
-                <h2 id="wish-title">소원을 적고 이벤트에 응모하세요</h2>
-                <p className="panel-copy">소원 카드를 만들고 매장에서 사용할 수 있는 쿠폰을 받아보세요.</p>
-                <div className="wish-examples" aria-label="소원 예시"><span>예시</span><button type="button" onClick={() => setField("wish", "오늘도 건강하고 웃는 하루")}>오늘도 건강하고 웃는 하루</button><button type="button" onClick={() => setField("wish", "소중한 사람과 행복한 시간")}>소중한 사람과 행복한 시간</button></div>
-                <label className="wish-field" htmlFor="wish" data-at-limit={draft.wish.length === 40 || undefined}><span className="sr-only">소원</span><textarea id="wish" value={draft.wish} maxLength={40} onChange={(event) => setField("wish", event.target.value)} placeholder="별에게 전할 나의 소원" rows={3} /><small data-near-limit={draft.wish.length >= 35 || undefined} data-at-limit={draft.wish.length === 40 || undefined}>{draft.wish.length}/40자</small></label>
-                <div className="consent-boxes">
-                  <label><input type="checkbox" checked={draft.requiredConsent} onChange={(event) => setField("requiredConsent", event.target.checked)} /><span><strong>[필수] 이벤트 참여 및 카드·쿠폰 발급 동의</strong><small>소원 카드와 쿠폰을 만들고 보관하는 데 필요해요.</small></span></label>
+          <div className="wizard-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="guidance-title" onClick={(e) => { if (e.target === e.currentTarget) { setStepDirection("backward"); setStep(1); setError(""); } }}>
+            <div className="wizard-sheet-layer">
+              <div className="wizard-sheet-handle" aria-hidden="true" />
+              <div className="wizard-sheet-header">
+                <div className="wizard-progress" aria-label="진행 단계 2/2"><span>2</span><span>/2</span></div>
+                <button className="wizard-sheet-close" type="button" aria-label="별자리 다시 선택하기" onClick={() => { setStepDirection("backward"); setStep(1); setError(""); }}>✕</button>
+              </div>
+
+              <div className="wizard-sheet-body">
+                <div className="wizard-panel guidance-panel">
+                  <span className="guidance-orbit" aria-hidden="true" style={{ "--sign-color": selectedSign?.accentColor ?? "var(--warm-gold)" } as CSSProperties}>{selectedSign && <ZodiacConstellation sign={selectedSign} />}</span>
+                  <p className="eyebrow">{selectedSign?.koreanName ?? "YOUR SIGN"}</p>
+                  <h2 id="guidance-title">별빛이 건네는 오늘의 안내</h2>
+                  <p className="fortune">“{selectedSign?.fortune ?? "당신의 별빛이 좋은 방향을 비춰 줄 거예요."}”</p>
+                  <div className="combined-participation">
+                    <section aria-labelledby="wish-title">
+                      <h2 id="wish-title">소원을 적고 이벤트에 응모하세요</h2>
+                      <p className="panel-copy">소원 카드를 만들고 매장에서 사용할 수 있는 쿠폰을 받아보세요.</p>
+                      <div className="wish-examples" aria-label="소원 예시"><span>예시</span><button type="button" onClick={() => setField("wish", "오늘도 건강하고 웃는 하루")}>오늘도 건강하고 웃는 하루</button><button type="button" onClick={() => setField("wish", "소중한 사람과 행복한 시간")}>소중한 사람과 행복한 시간</button></div>
+                      <label className="wish-field" htmlFor="wish" data-at-limit={draft.wish.length === 40 || undefined}><span className="sr-only">소원</span><textarea id="wish" value={draft.wish} maxLength={40} onChange={(event) => setField("wish", event.target.value)} placeholder="별에게 전할 나의 소원" rows={3} /><small data-near-limit={draft.wish.length >= 35 || undefined} data-at-limit={draft.wish.length === 40 || undefined}>{draft.wish.length}/40자</small></label>
+                      <div className="consent-boxes">
+                        <label><input type="checkbox" checked={draft.requiredConsent} onChange={(event) => setField("requiredConsent", event.target.checked)} /><span><strong>[필수] 이벤트 참여 및 카드·쿠폰 발급 동의</strong><small>소원 카드와 쿠폰을 만들고 보관하는 데 필요해요.</small></span></label>
+                      </div>
+                    </section>
+                  </div>
                 </div>
-              </section>
+
+                {error && <p className="wizard-error" role="alert">{error}</p>}
+              </div>
+
+              <footer className="wizard-actions">
+                <button className="back-button" type="button" onClick={() => { setStepDirection("backward"); setStep(1); setError(""); }}>이전</button>
+                <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !draft.wish.trim() || !draft.requiredConsent}>{isSubmitting ? "별빛을 모으는 중" : "이벤트 참여하기"} <span aria-hidden="true">✦</span></button>
+              </footer>
             </div>
           </div>
         )}
       </div>
-
-      {error && <p className="wizard-error" role="alert">{error}</p>}
-      {step > 1 && <footer className="wizard-actions">
-        <button className="back-button" type="button" onClick={() => { setStepDirection("backward"); setStep((current) => current - 1); setError(""); }}>이전</button>
-        <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !draft.wish.trim() || !draft.requiredConsent}>{isSubmitting ? "별빛을 모으는 중" : "이벤트 참여하기"} <span aria-hidden="true">✦</span></button>
-      </footer>}
       {isParticipationSubmitting && (
         <div className="submission-overlay" role="status" aria-live="polite">
           <div className="submission-card">
