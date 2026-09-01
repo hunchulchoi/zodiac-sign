@@ -208,26 +208,28 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
       </header>
 
       <div className="wizard-stage" data-step={step}>
-        <div className="wizard-panel" aria-labelledby="select-sign-title">
-          <div className="constellation" aria-hidden="true">
-            <svg viewBox="0 0 240 130" role="presentation"><path d="M14 105 L60 35 L112 82 L164 23 L225 72" /><circle cx="14" cy="105" r="4" /><circle cx="60" cy="35" r="4" /><circle cx="112" cy="82" r="4" /><circle cx="164" cy="23" r="4" /><circle cx="225" cy="72" r="4" /></svg>
+        {step === 1 && (
+          <div className="wizard-panel" aria-labelledby="select-sign-title">
+            <div className="constellation" aria-hidden="true">
+              <svg viewBox="0 0 240 130" role="presentation"><path d="M14 105 L60 35 L112 82 L164 23 L225 72" /><circle cx="14" cy="105" r="4" /><circle cx="60" cy="35" r="4" /><circle cx="112" cy="82" r="4" /><circle cx="164" cy="23" r="4" /><circle cx="225" cy="72" r="4" /></svg>
+            </div>
+            <h2 id="select-sign-title">어느 별자리인가요?</h2>
+            <p className="panel-copy">나의 별을 선택하면 행운의 방향을 알려 드릴게요.</p>
+            <div className="zodiac-grid" role="radiogroup" aria-label="별자리 선택">
+              {ZODIAC_SIGNS.map((sign) => {
+                const selected = draft.sign === sign.slug;
+                return <button className="zodiac-choice" data-selected={selected || undefined} data-confirming={selected && isSelecting || undefined} disabled={isSelecting} key={sign.slug} onClick={() => selectSign(sign.slug)} role="radio" aria-checked={selected} style={{ "--sign-color": sign.accentColor } as CSSProperties} type="button"><ZodiacConstellation sign={sign} /><strong>{sign.koreanName}</strong><small>{sign.dateRange}</small></button>;
+              })}
+            </div>
           </div>
-          <h2 id="select-sign-title">어느 별자리인가요?</h2>
-          <p className="panel-copy">나의 별을 선택하면 행운의 방향을 알려 드릴게요.</p>
-          <div className="zodiac-grid" role="radiogroup" aria-label="별자리 선택">
-            {ZODIAC_SIGNS.map((sign) => {
-              const selected = draft.sign === sign.slug;
-              return <button className="zodiac-choice" data-selected={selected || undefined} data-confirming={selected && isSelecting || undefined} disabled={isSelecting} key={sign.slug} onClick={() => selectSign(sign.slug)} role="radio" aria-checked={selected} style={{ "--sign-color": sign.accentColor } as CSSProperties} type="button"><ZodiacConstellation sign={sign} /><strong>{sign.koreanName}</strong><small>{sign.dateRange}</small></button>;
-            })}
-          </div>
-        </div>
+        )}
 
         {step === 2 && (
           <div className="wizard-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="guidance-title" onClick={(e) => { if (e.target === e.currentTarget) { setStepDirection("backward"); setStep(1); setError(""); } }}>
             <div className="wizard-sheet-layer">
               <div className="wizard-sheet-handle" aria-hidden="true" />
               <div className="wizard-sheet-header">
-                <div className="wizard-progress" aria-label="진행 단계 2/2"><span>2</span><span>/2</span></div>
+                <div className="wizard-progress" aria-hidden="true"><span>2</span><span>/2</span></div>
                 <button className="wizard-sheet-close" type="button" aria-label="별자리 다시 선택하기" onClick={() => { setStepDirection("backward"); setStep(1); setError(""); }}>✕</button>
               </div>
 
