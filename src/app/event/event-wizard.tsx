@@ -237,11 +237,21 @@ export function EventWizard({ initialSign, initialSpot, restoreInvalid = false }
         <button className="back-button" type="button" onClick={() => { setStepDirection("backward"); setStep((current) => current - 1); setError(""); }}>이전</button>
         <button className="primary-action" type="button" onClick={submitParticipation} disabled={isSubmitting || !draft.wish.trim() || !draft.requiredConsent}>{isSubmitting ? "별빛을 모으는 중" : "이벤트 참여하기"} <span aria-hidden="true">✦</span></button>
       </footer>}
-      {isParticipationSubmitting && <div className="submission-overlay" role="status" aria-live="polite">
-        <div className="submission-constellation" aria-hidden="true"><i /><i /><i /><i /><span /></div>
-        <strong>소원을 별빛으로 엮고 있어요</strong>
-        <p>{isSubmissionDelayed ? "시간이 조금 걸리고 있어요. 입력 내용은 안전하게 보관되어 있으니 잠시만 기다려 주세요." : "나만의 결과 카드를 준비하고 있어요."}</p>
-      </div>}
+      {isParticipationSubmitting && (
+        <div className="submission-overlay" role="status" aria-live="polite">
+          <div className="submission-card">
+            <div className="submission-constellation" aria-hidden="true">
+              <svg viewBox="0 0 140 84">
+                <path d="M 13 70 L 49 15 L 92 68 L 130 13" />
+              </svg>
+              <i /><i /><i /><i />
+            </div>
+            <p className="eyebrow">STARDUST WEAVING</p>
+            <strong>소원을 별빛으로 엮고 있어요</strong>
+            <p>{isSubmissionDelayed ? "시간이 조금 걸리고 있어요. 입력 내용은 안전하게 보관되어 있으니 잠시만 기다려 주세요." : "나만의 결과 카드를 준비하고 있어요."}</p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
