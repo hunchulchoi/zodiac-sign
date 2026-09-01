@@ -379,9 +379,9 @@ h2, h3 { word-break: keep-all; text-wrap: balance; }
 .coupon-cta:hover:not(.is-complete) { transform: translateY(-2px) scale(1.02); background: rgb(255 255 255 / 18%); border-color: var(--ivory); box-shadow: 0 10px 28px rgb(0 0 0 / 25%), 0 0 20px rgb(213 174 88 / 20%); }
 .coupon-cta:active:not(.is-complete) { transform: scale(0.98); }
 .coupon-cta.is-complete { color: #aaa9b3; border-color: rgb(255 255 255 / 12%); background: rgb(255 255 255 / 5%); cursor: default; opacity: .72; white-space: nowrap; }
-.hashtag-action { color: #f7e7bd; background: transparent; font-size: .86rem !important; white-space: nowrap; }
-.hashtag-action:hover { color: #fff4cd; transform: translateY(-1px); }
-.hashtag-action:active { transform: scale(0.98); }
+.instagram-action { display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; border: 1px solid rgb(255 255 255 / 22%) !important; background: linear-gradient(120deg,#833ab4,#c13584 52%,#e1306c); box-shadow: 0 10px 24px rgb(193 53 132 / 22%); }
+.instagram-action:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 30px rgb(193 53 132 / 34%); }
+.instagram-action:active { transform: scale(0.98); }
 .copy-toast { margin: 0; padding: 10px; border-radius: 11px; color: #d8ffe7; background: rgb(52 171 102 / 18%); font-size: .82rem; line-height: 1.45; word-break: keep-all; text-wrap: pretty; animation: supanova-toast-in 0.35s var(--motion-ease-spring) both; }
 .result-retry { display: grid; gap: 12px; margin-top: 18px; padding: 18px; border: 1px solid rgb(255 180 180 / 30%); border-radius: 16px; background: rgb(174 52 52 / 14%); word-break: keep-all; animation: supanova-item-in 0.35s var(--motion-ease-spring) both; }
 .result-retry p { margin: 0; color: #ffe0e0; font-size: .9rem; word-break: keep-all; text-wrap: balance; }
@@ -664,4 +664,3 @@ h2, h3 { word-break: keep-all; text-wrap: balance; }
   justify-content: center;
   text-align: center;
 }
-

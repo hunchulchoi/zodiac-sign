@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Download, Ticket } from "lucide-react";
+import { Camera, Download, Ticket } from "lucide-react";
 import { copyTextWithFallback, downloadBlob } from "./client-actions";
 
 const caption = "나의 별자리 소원 카드가 도착했어요 ✦\n#별자리소원이벤트 #오늘의별빛 #나만의행운카드";
@@ -11,29 +11,41 @@ export function ResultCardActions({ participationId, imageUrl, failed, couponRed
   const [notice, setNotice] = useState("");
   const [retrying, setRetrying] = useState(false);
 
-  async function copyCaption() {
-    if (await copyTextWithFallback(caption)) {
-      setNotice("해시태그를 복사했어요. 인스타그램에 붙여 넣어 주세요.");
-    } else {
-      setNotice("복사 권한이 없어요. 아래 해시태그를 직접 복사해 주세요: #별자리소원이벤트 #오늘의별빛");
+  async function loadCard() {
+    if (!imageUrl) return;
+    const response = await fetch(imageUrl);
+    if (!response.ok) throw new Error();
+    return response.blob();
+  }
+
+  async function saveCard() {
+    try {
+      const blob = await loadCard();
+      if (!blob) return;
+      downloadBlob(blob, "zodiac-wish-card.png");
+    } catch {
+      setNotice("카드를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
     }
   }
 
-  async function saveOrShare() {
-    if (!imageUrl) return;
+  async function shareOnInstagram() {
+    const copied = await copyTextWithFallback(caption);
+    setNotice(copied
+      ? "해시태그가 복사되었어요. 인스타그램에서 붙여넣기 해주세요."
+      : "해시태그를 복사하지 못했어요. 공유 후 직접 입력해 주세요.");
     try {
-      const response = await fetch(imageUrl);
-      if (!response.ok) throw new Error();
-      const blob = await response.blob();
+      const blob = await loadCard();
+      if (!blob) return;
       const file = new File([blob], "zodiac-wish-card.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text: caption, title: "나의 별자리 소원 카드" });
-        return;
+      } else {
+        downloadBlob(blob, "zodiac-wish-card.png");
       }
-      downloadBlob(blob, "zodiac-wish-card.png");
-      await copyCaption();
-    } catch {
-      setNotice("카드를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        setNotice("공유창을 열지 못했어요. 카드를 저장한 뒤 인스타그램에서 직접 공유해 주세요.");
+      }
     }
   }
 
@@ -54,7 +66,7 @@ export function ResultCardActions({ participationId, imageUrl, failed, couponRed
   if (failed) return <section className="result-retry" aria-live="polite"><p>별빛을 카드에 담는 중 문제가 생겼어요.</p><button type="button" onClick={retry} disabled={retrying}>{retrying ? "다시 만드는 중" : "카드 다시 만들기"}</button>{notice && <p role="status">{notice}</p>}</section>;
 
   return <section className="result-actions" aria-label="카드 저장 및 다음 단계">
-    <button className="result-save" type="button" onClick={saveOrShare}>
+    <button className="result-save" type="button" onClick={saveCard}>
       <Download className="action-icon" data-icon="download" aria-hidden="true" strokeWidth={2.2} />
       카드 저장하기
     </button>
@@ -65,7 +77,10 @@ export function ResultCardActions({ participationId, imageUrl, failed, couponRed
         <Ticket className="action-icon" data-icon="ticket" aria-hidden="true" strokeWidth={2.2} />
         현장 쿠폰 받기
       </Link>}
-    <button className="hashtag-action" type="button" onClick={copyCaption}># 해시태그 복사하기</button>
+    <button className="instagram-action" type="button" onClick={shareOnInstagram}>
+      <Camera className="action-icon" data-icon="instagram" aria-hidden="true" strokeWidth={2.2} />
+      인스타그램 공유하기
+    </button>
     {notice && <p className="copy-toast" role="status">{notice}</p>}
   </section>;
 }
