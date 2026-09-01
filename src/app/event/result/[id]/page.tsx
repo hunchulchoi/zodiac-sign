@@ -5,6 +5,7 @@ import { ANONYMOUS_SESSION_COOKIE } from "@/features/identity/anonymous-session"
 import { IDENTITY_SESSION_COOKIE } from "@/features/identity/demo-session";
 import { identityFromCookieValues } from "@/features/identity/request-identity";
 import type { ResultCard } from "@/features/cards/service";
+import { SiteFooter } from "@/app/site-footer";
 
 export const dynamic = "force-dynamic";
 

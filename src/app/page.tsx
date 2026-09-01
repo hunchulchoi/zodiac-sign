@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ZODIAC_SIGNS } from "@/features/zodiac/catalog";
 import { zodiacQrDataUrl } from "@/features/zodiac/qr";
+import { SiteFooter } from "@/app/site-footer";
 
 const demos = [
   { href: "/event", title: "방문자 이벤트", description: "별자리를 고르고 나만의 행운 카드를 받아보세요." },
@@ -87,6 +88,7 @@ export default async function HomePage() {
           </div>
           <p>공개 테스트 전용 정보이며 실제 운영 계정과 분리됩니다.</p>
         </aside>
+        <SiteFooter />
       </section>
     </main>
   );
