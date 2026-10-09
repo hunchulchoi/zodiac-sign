@@ -13,30 +13,34 @@ services:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_NAME}
       S3_ENDPOINT: http://minio:9000
       MVP_TEST_MODE: ${MVP_TEST_MODE:-false}
-    restart: unless-stopped
+    restart: "no"
     networks:
       - traefik
       - postgres
       - minio
     labels:
+      sablier.enable: "true"
+      sablier.group: zodiac
       traefik.enable: "true"
+      traefik.docker.allownonrunning: "true"
       traefik.docker.network: traefik_default
       traefik.http.routers.zodiac.rule: Host(`zodiac.devfor.link`)
       traefik.http.routers.zodiac.entrypoints: web,websecure
       traefik.http.routers.zodiac.tls: "true"
       traefik.http.routers.zodiac.service: zodiac
+      traefik.http.routers.zodiac.middlewares: crowdsec-bouncer@file,global-ratelimit@file,sablier-zodiac@file
       traefik.http.routers.zodiac-store-login.rule: Host(`zodiac.devfor.link`) && PathRegexp(`^/api/store/[^/]+/login$`)
       traefik.http.routers.zodiac-store-login.entrypoints: web,websecure
       traefik.http.routers.zodiac-store-login.tls: "true"
       traefik.http.routers.zodiac-store-login.priority: "100"
       traefik.http.routers.zodiac-store-login.service: zodiac
-      traefik.http.routers.zodiac-store-login.middlewares: zodiac-store-login-limit
+      traefik.http.routers.zodiac-store-login.middlewares: crowdsec-bouncer@file,global-ratelimit@file,sablier-zodiac@file,zodiac-store-login-limit
       traefik.http.routers.zodiac-admin-login.rule: Host(`zodiac.devfor.link`) && Path(`/api/admin/login`)
       traefik.http.routers.zodiac-admin-login.entrypoints: web,websecure
       traefik.http.routers.zodiac-admin-login.tls: "true"
       traefik.http.routers.zodiac-admin-login.priority: "100"
       traefik.http.routers.zodiac-admin-login.service: zodiac
-      traefik.http.routers.zodiac-admin-login.middlewares: zodiac-store-login-limit
+      traefik.http.routers.zodiac-admin-login.middlewares: crowdsec-bouncer@file,global-ratelimit@file,sablier-zodiac@file,zodiac-store-login-limit
       traefik.http.middlewares.zodiac-store-login-limit.ratelimit.average: "10"
       traefik.http.middlewares.zodiac-store-login-limit.ratelimit.period: 1m
       traefik.http.middlewares.zodiac-store-login-limit.ratelimit.burst: "5"

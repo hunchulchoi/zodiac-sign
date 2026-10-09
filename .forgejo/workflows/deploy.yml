@@ -1,0 +1,19 @@
+name: Deploy
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy tag to zodiac.devfor.link
+        run: |
+          set -euo pipefail
+          DEPLOY_DIR="$HOME/workspace/deploy/zodiac-sign"
+          git -C "$DEPLOY_DIR" fetch --tags --force origin
+          git -C "$DEPLOY_DIR" checkout --force --detach "refs/tags/${{ forgejo.ref_name }}"
+          cp "$HOME/workspace/project/zodiac-sign/.env" "$DEPLOY_DIR/.env"
+          docker compose --project-directory "$DEPLOY_DIR" up -d --build
