@@ -1,0 +1,99 @@
+# devfor.link 배포용 (Portainer Git 스택) — zodiac.devfor.link
+# 로컬 실행은 compose.yaml + .env 사용.
+#
+# Portainer Environment variables — 필수:
+#   IDENTITY_HMAC_SECRET / SESSION_SECRET
+#   DB_USER / DB_PASSWORD / DB_NAME
+#   S3_BUCKET / S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY
+#   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_ENDPOINT_URL_S3 / AWS_ENDPOINT / AWS_S3_BUCKET
+# 선택(기본값): DB_HOST=postgres, DB_PORT=5432, S3_ENDPOINT=http://minio:9000,
+#   S3_PUBLIC_URL=http://s3.devfor.link, S3_REGION=us-east-1, S3_FORCE_PATH_STYLE=true,
+#   AWS_REGION=us-east-1, AWS_S3_FORCE_PATH_STYLE=true, MVP_TEST_MODE=false, PLANE_PROJECT
+
+services:
+  zodiac:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MVP_TEST_MODE: ${MVP_TEST_MODE:-false}
+    environment:
+      NODE_ENV: production
+      APP_ORIGIN: https://zodiac.devfor.link
+      DATABASE_URL: postgresql://${DB_USER:?DB_USER required}:${DB_PASSWORD:?DB_PASSWORD required}@postgres:5432/${DB_NAME:?DB_NAME required}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+      MVP_TEST_MODE: ${MVP_TEST_MODE:-false}
+      IDENTITY_HMAC_SECRET: ${IDENTITY_HMAC_SECRET:?IDENTITY_HMAC_SECRET required}
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET required}
+      DB_HOST: ${DB_HOST:-postgres}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER:?DB_USER required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD required}
+      DB_NAME: ${DB_NAME:?DB_NAME required}
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://s3.devfor.link}
+      S3_BUCKET: ${S3_BUCKET:?S3_BUCKET required}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID required}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY required}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?AWS_ACCESS_KEY_ID required}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY required}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ENDPOINT_URL_S3: ${AWS_ENDPOINT_URL_S3:?AWS_ENDPOINT_URL_S3 required}
+      AWS_ENDPOINT: ${AWS_ENDPOINT:?AWS_ENDPOINT required}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:?AWS_S3_BUCKET required}
+      AWS_S3_FORCE_PATH_STYLE: ${AWS_S3_FORCE_PATH_STYLE:-true}
+      PLANE_PROJECT: ${PLANE_PROJECT:-}
+    restart: "no"
+    networks:
+      - traefik
+      - postgres
+      - minio
+    labels:
+      sablier.enable: "true"
+      sablier.group: zodiac
+      traefik.enable: "true"
+      traefik.docker.allownonrunning: "true"
+      traefik.docker.network: traefik_default
+      traefik.http.routers.zodiac.rule: Host(`zodiac.devfor.link`)
+      traefik.http.routers.zodiac.entrypoints: web,websecure
+      traefik.http.routers.zodiac.tls: "true"
+      traefik.http.routers.zodiac.service: zodiac
+      traefik.http.routers.zodiac.middlewares: crowdsec-bouncer@file,global-ratelimit@file,sablier-zodiac@file
+      traefik.http.routers.zodiac-store-login.rule: Host(`zodiac.devfor.link`) && PathRegexp(`^/api/store/[^/]+/login$`)
+      traefik.http.routers.zodiac-store-login.entrypoints: web,websecure
+      traefik.http.routers.zodiac-store-login.tls: "true"
+      traefik.http.routers.zodiac-store-login.priority: "100"
+      traefik.http.routers.zodiac-store-login.service: zodiac
+      traefik.http.routers.zodiac-store-login.middlewares: crowdsec-bouncer@file,global-ratelimit@file,sablier-zodiac@file,zodiac-store-login-limit
+      traefik.http.routers.zodiac-admin-login.rule: Host(`zodiac.devfor.link`) && Path(`/api/admin/login`)
+      traefik.http.routers.zodiac-admin-login.entrypoints: web,websecure
+      traefik.http.routers.zodiac-admin-login.tls: "true"
+      traefik.http.routers.zodiac-admin-login.priority: "100"
+      traefik.http.routers.zodiac-admin-login.service: zodiac
+      traefik.http.routers.zodiac-admin-login.middlewares: crowdsec-bouncer@file,global-ratelimit@file,sablier-zodiac@file,zodiac-store-login-limit
+      traefik.http.middlewares.zodiac-store-login-limit.ratelimit.average: "10"
+      traefik.http.middlewares.zodiac-store-login-limit.ratelimit.period: 1m
+      traefik.http.middlewares.zodiac-store-login-limit.ratelimit.burst: "5"
+      traefik.http.services.zodiac.loadbalancer.server.port: "3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  traefik:
+    name: traefik_default
+    external: true
+  postgres:
+    name: postgres_default
+    external: true
+  minio:
+    name: minio_default
+    external: true
