@@ -1,4 +1,4 @@
-FROM node:22-alpine AS base
+FROM node:22.23.4-alpine AS base
 WORKDIR /app
 
 FROM base AS dependencies
@@ -11,7 +11,7 @@ ENV MVP_TEST_MODE=$MVP_TEST_MODE
 COPY . .
 RUN npm run build
 
-FROM node:22-alpine AS runner
+FROM node:22.23.4-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
